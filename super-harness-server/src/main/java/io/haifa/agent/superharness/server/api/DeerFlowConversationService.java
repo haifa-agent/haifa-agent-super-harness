@@ -49,6 +49,7 @@ import io.haifa.agent.superharness.events.ProjectionGap;
 import io.haifa.agent.superharness.events.ReplayResult;
 import io.haifa.agent.superharness.events.RunTerminalKind;
 import io.haifa.agent.superharness.server.config.ApprovalPolicyConfig;
+import io.haifa.agent.superharness.server.config.ExecutionProvider;
 import io.haifa.agent.superharness.server.config.McpRunTools;
 import io.haifa.agent.superharness.server.config.HostShellToolConfig;
 import io.haifa.agent.superharness.server.config.SkillScriptToolConfig;
@@ -5530,6 +5531,15 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                 display.question(), display.context(), display.options());
     }
 
+    private ExecutionProvider approvalDisplayProvider(HaifaRunBridge bridge, ToolCallView call) {
+        if (!bridge.isHistoryReader() || !"execution_run".equals(call.toolName())) {
+            return bridge.executionProviderKind();
+        }
+        // A history reader has no tools. Read the configured provider without binding a workspace.
+        var configured = executionProviderConfig(null);
+        return configured == null ? ExecutionProvider.DISABLED : configured.provider();
+    }
+
     /** Persist only the SDK's safe card presentation before exposing or answering this request. */
     private PersistentThreadCatalog.InteractionDisplay ensureSavedPendingDisplay(
             ThreadRecord thread, RunRecord run, InteractionView view) throws IOException {
@@ -5553,7 +5563,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                 .max()
                 .orElse(0);
         JsonNode toolApproval = ToolApprovalCard.targetCall(view, run.bridge.toolCalls(run.runId))
-                .map(call -> ToolApprovalCard.build(view, call, run.bridge.executionProviderKind(),
+                .map(call -> ToolApprovalCard.build(view, call, approvalDisplayProvider(run.bridge, call),
                         io.haifa.agent.superharness.server.tool.web.WebToolConfig.fromEnvironment(environment)))
                 .orElse(null);
         var display = new PersistentThreadCatalog.InteractionDisplay(
