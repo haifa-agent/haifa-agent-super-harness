@@ -292,7 +292,7 @@ public final class DeerFlowBootstrapApi implements AutoCloseable {
                             catalog, configurationApi.resolveAllowedSubagents(body),
                             parent, configurationApi::resolveChildModel, delegationSettings);
                 }, new io.haifa.agent.runtime.api.ChildRunCapacity(delegationSettings.runningCapacity()),
-                executionExecutorFactory, parentWallTimeMillisForTests, environment);
+                executionExecutorFactory, parentWallTimeMillisForTests, environment, configurationApi::modelContextWindow);
         this.scheduleStore = new ScheduleStore(objectMapper, dataDirectory);
         // The shared conversation service owns the in-process background launch seam: it is the only
         // component that can build the public SDK bridge from private state (Thread/session/model

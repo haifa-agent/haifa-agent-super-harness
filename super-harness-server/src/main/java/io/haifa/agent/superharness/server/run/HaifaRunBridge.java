@@ -14,6 +14,11 @@ import io.haifa.agent.core.session.AgentSessionId;
 import io.haifa.agent.model.api.AgentChatModel;
 import io.haifa.agent.model.api.AgentChatRequest;
 import io.haifa.agent.model.api.EffectiveModelParameters;
+import io.haifa.agent.model.api.CredentialRef;
+import io.haifa.agent.model.api.ModelApiBindingDefinition;
+import io.haifa.agent.model.api.ModelApiStyles;
+import io.haifa.agent.model.api.ModelDefinitionId;
+import io.haifa.agent.model.api.ModelProviderId;
 import io.haifa.agent.model.api.ModelAdapterCoordinate;
 import io.haifa.agent.model.api.ModelCapability;
 import io.haifa.agent.model.api.ModelReasoningPolicy;
@@ -139,8 +144,18 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     public HaifaRunBridge(ModelBinding binding, List<? extends JavaTool<?, ?>> tools) {
+        this(binding, !tools.isEmpty(), HaifaAgentStarter.builder()
+                .name("Super Harness local compatibility agent")
+                .instructions(STARTER_INSTRUCTIONS)
+                .model(binding.model(), binding.snapshot())
+                .defaultModel(binding.name())
+                .tools(tools)
+                .build());
+    }
+
+    private HaifaRunBridge(ModelBinding binding, boolean hasTools, HaifaAgent agent) {
         this.binding = binding;
-        this.hasTools = !tools.isEmpty();
+        this.hasTools = hasTools;
         this.isPlanMode = false;
         this.mcpSignature = "";
         this.skillSignature = "";
@@ -154,13 +169,29 @@ public final class HaifaRunBridge implements AutoCloseable {
         this.workspace = null;
         this.ownerId = AccessOwner.current();
         this.threadId = null;
-        this.agent = HaifaAgentStarter.builder()
-                .name("Super Harness local compatibility agent")
-                .instructions(STARTER_INSTRUCTIONS)
-                .model(binding.model(), binding.snapshot())
-                .defaultModel(binding.name())
-                .tools(tools)
+        this.agent = agent;
+    }
+
+    /** The SDK requires a model declaration even for caller-scoped Conversation and Run queries. */
+    public static HaifaRunBridge historyReader(DurableHaifaFoundation foundation, SdkCaller caller) {
+        String name = "history-reader";
+        ResolvedModelSnapshot descriptor = ResolvedModelSnapshot.create(
+                new ModelProviderId(name), "1.0.0", new ModelDefinitionId(name), "1.0.0", name, name, "1.0.0",
+                ModelApiStyles.OPENAI_CHAT_COMPLETIONS, ModelApiBindingDefinition.STANDARD_DIALECT,
+                java.net.URI.create("https://history.invalid"), new CredentialRef("history-reader"), false,
+                Set.of(ModelCapability.TEXT_CHAT), 4096, 1024, Map.of(), Map.of());
+        AgentChatModel unavailable = request -> { throw new IllegalStateException("History cannot execute a model"); };
+        var models = new ModelContribution(Map.of(ModelAdapterCoordinate.from(descriptor), unavailable),
+                descriptor, Map.of(name, descriptor));
+        var agent = HaifaAgents.builder(profile(descriptor, STARTER_INSTRUCTIONS, Set.of(), Set.of(),
+                        SubagentRunConfiguration.disabled(), null))
+                .callerProvider(() -> caller)
+                .model(models)
+                .persistence(foundation.persistence())
+                .conversation(foundation.conversation())
                 .build();
+        // Recorded tool events remain visible even though no execution tools are installed here.
+        return new HaifaRunBridge(null, true, agent);
     }
 
     public HaifaRunBridge(
@@ -739,6 +770,14 @@ public final class HaifaRunBridge implements AutoCloseable {
         return LeadPromptComposer.classpath().compose(inputs, registeredTools);
     }
 
+    public boolean isHistoryReader() {
+        return binding == null;
+    }
+
+    private void requireExecutable() {
+        if (isHistoryReader()) throw new IllegalStateException("History reader cannot execute a Run");
+    }
+
     public String bindingIdentity() {
         return binding.name() + "@" + binding.revision();
     }
@@ -752,7 +791,7 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     public boolean matchesModelBinding(ModelBinding candidate) {
-        return bindingIdentity().equals(candidate.name() + "@" + candidate.revision())
+        return !isHistoryReader() && bindingIdentity().equals(candidate.name() + "@" + candidate.revision())
                 && binding.snapshot().configurationDigest().equals(candidate.snapshot().configurationDigest());
     }
 
@@ -792,6 +831,7 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     public StartedRun start(String threadId, String message, Optional<SessionState> existing) {
+        requireExecutable();
         if (existing.isEmpty()) {
             var created = agent.conversations()
                     .start(new StartConversationCommand(
@@ -936,14 +976,17 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     public InteractionResponseReceipt respond(InteractionResponseSubmission submission) {
+        requireExecutable();
         return agent.runs().respond(submission);
     }
 
     public void resumeApprovedTool(AgentRunId runId, InteractionRequestId requestId) {
+        requireExecutable();
         agent.runs().resumeApprovedTool(runId, requestId);
     }
 
     public RunInputResult submitInput(RunInputCommand command) {
+        requireExecutable();
         return agent.runs().submitInput(command);
     }
 
