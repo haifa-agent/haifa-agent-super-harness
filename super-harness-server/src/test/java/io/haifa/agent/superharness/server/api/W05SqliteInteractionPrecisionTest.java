@@ -209,9 +209,7 @@ class W05SqliteInteractionPrecisionTest {
     }
 
     @Test
-    // Diagnostic current-state lock, not the desired HTTP contract. When SDK exception
-    // propagation is fixed, replace the 500 expectation with the reviewed 409 contract.
-    void nestedRevisionConflictCurrentlyWrapsAsTransactionFailure() throws Exception {
+    void staleRevisionMapsToConflictAndLeavesThePendingApprovalRecoverable() throws Exception {
         var clock = new ControlledClock(BASE);
         var calls = new AtomicInteger();
         var model = new HaifaPublicInteractionSpikeTest.ApprovalProbeModel();
@@ -228,13 +226,12 @@ class W05SqliteInteractionPrecisionTest {
                     "w05-stale-" + waiting.pending().requestId().value(),
                     BASE);
             Throwable refused = catchThrowable(() -> fixture.agent().runs().respond(stale));
-            assertThat(refused).isInstanceOf(SqliteStoreException.class);
-            var sqliteFailure = (SqliteStoreException) refused;
-            assertThat(sqliteFailure.failure()).isEqualTo(SqliteStoreFailure.TRANSACTION_FAILED);
-            assertThat(sqliteFailure.getCause()).isInstanceOf(RuntimeContractException.class);
-            assertThat(((RuntimeContractException) sqliteFailure.getCause()).code())
-                    .isEqualTo(RuntimeApiErrorCode.INTERACTION_REVISION_CONFLICT);
-            assertThat(DeerFlowConversationService.interactionFailureStatus(sqliteFailure)).isEqualTo(500);
+            assertThat(refused).isInstanceOf(RuntimeContractException.class);
+            var rejection = (RuntimeContractException) refused;
+            assertThat(rejection.code()).isEqualTo(RuntimeApiErrorCode.INTERACTION_REVISION_CONFLICT);
+            assertThat(DeerFlowConversationService.interactionFailureStatus(rejection)).isEqualTo(409);
+            assertThat(DeerFlowConversationService.interactionFailureReason(rejection))
+                    .isEqualTo("INTERACTION_REVISION_CONFLICT");
             assertThat(fixture.agent().runs().find(waiting.runId()).orElseThrow().status())
                     .isEqualTo(AgentRunStatus.WAITING_APPROVAL);
             assertThat(fixture.agent().runs().pendingInteraction(waiting.runId())).contains(waiting.pending());
@@ -246,8 +243,8 @@ class W05SqliteInteractionPrecisionTest {
             assertCompletedOnce(fixture.agent(), waiting.runId(), calls);
             System.out.println("W05_SQLITE_FAULT_EVIDENCE scenario=revision-conflict run=" + waiting.runId().value()
                     + " request=" + waiting.pending().requestId().value()
-                    + " failure=TRANSACTION_FAILED>INTERACTION_REVISION_CONFLICT"
-                    + " mapped_http=500"
+                    + " failure=" + DeerFlowConversationService.interactionFailureReason(rejection)
+                    + " mapped_http=" + DeerFlowConversationService.interactionFailureStatus(rejection)
                     + " rollback=pending recovered=COMPLETED tool_calls=1");
         }
     }

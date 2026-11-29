@@ -2479,7 +2479,8 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         thread.lock.lock();
         try {
             if (thread.bridge == null) {
-                HaifaRunBridge reader = HaifaRunBridge.historyReader(foundation, thread.sdkCaller);
+                HaifaRunBridge reader = HaifaRunBridge.historyReader(
+                        foundation, thread.sdkCaller, recordedPromptSignature(thread));
                 attachBridge(thread, reader, false, thread.runProjectId());
             }
             return thread.bridge;
@@ -2981,8 +2982,8 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     }
 
     private boolean pendingPromptAvailable(ThreadRecord thread, RunRecord run) {
-        if (!validPromptMetadata(thread)) return false;
-        String expected = (String) thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY);
+        String expected = recordedPromptSignature(thread);
+        if (!validAgentMetadata(thread) || expected.isEmpty()) return false;
         try {
             var body = json.createObjectNode();
             var context = body.putObject("context");
@@ -2999,10 +3000,9 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         }
     }
 
-    private static boolean validPromptMetadata(ThreadRecord thread) {
-        return validAgentMetadata(thread)
-                && thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY) instanceof String signature
-                && signature.matches("[0-9a-f]{64}");
+    private static String recordedPromptSignature(ThreadRecord thread) {
+        return thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY) instanceof String signature
+                && signature.matches("[0-9a-f]{64}") ? signature : "";
     }
 
     private void attachBridge(ThreadRecord thread, HaifaRunBridge bridge, boolean claimBinding,

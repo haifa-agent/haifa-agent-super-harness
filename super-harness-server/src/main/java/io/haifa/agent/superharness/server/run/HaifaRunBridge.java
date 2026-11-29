@@ -144,7 +144,7 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     public HaifaRunBridge(ModelBinding binding, List<? extends JavaTool<?, ?>> tools) {
-        this(binding, !tools.isEmpty(), HaifaAgentStarter.builder()
+        this(binding, !tools.isEmpty(), "", HaifaAgentStarter.builder()
                 .name("Super Harness local compatibility agent")
                 .instructions(STARTER_INSTRUCTIONS)
                 .model(binding.model(), binding.snapshot())
@@ -153,13 +153,13 @@ public final class HaifaRunBridge implements AutoCloseable {
                 .build());
     }
 
-    private HaifaRunBridge(ModelBinding binding, boolean hasTools, HaifaAgent agent) {
+    private HaifaRunBridge(ModelBinding binding, boolean hasTools, String promptSignature, HaifaAgent agent) {
         this.binding = binding;
         this.hasTools = hasTools;
         this.isPlanMode = false;
         this.mcpSignature = "";
         this.skillSignature = "";
-        this.promptSignature = "";
+        this.promptSignature = promptSignature;
         this.delegationSignature = "";
         this.mcpToolNames = Set.of();
         this.skillScriptToolNames = Set.of();
@@ -173,7 +173,8 @@ public final class HaifaRunBridge implements AutoCloseable {
     }
 
     /** The SDK requires a model declaration even for caller-scoped Conversation and Run queries. */
-    public static HaifaRunBridge historyReader(DurableHaifaFoundation foundation, SdkCaller caller) {
+    public static HaifaRunBridge historyReader(
+            DurableHaifaFoundation foundation, SdkCaller caller, String recordedPromptSignature) {
         String name = "history-reader";
         ResolvedModelSnapshot descriptor = ResolvedModelSnapshot.create(
                 new ModelProviderId(name), "1.0.0", new ModelDefinitionId(name), "1.0.0", name, name, "1.0.0",
@@ -191,7 +192,7 @@ public final class HaifaRunBridge implements AutoCloseable {
                 .conversation(foundation.conversation())
                 .build();
         // Recorded tool events remain visible even though no execution tools are installed here.
-        return new HaifaRunBridge(null, true, agent);
+        return new HaifaRunBridge(null, true, recordedPromptSignature, agent);
     }
 
     public HaifaRunBridge(
