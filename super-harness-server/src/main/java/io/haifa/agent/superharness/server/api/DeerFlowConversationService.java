@@ -2502,24 +2502,31 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     private HaifaRunBridge bridgeForPersistedThread(ThreadRecord thread, boolean planMode) {
         thread.lock.lock();
         try {
-            if (thread.bridge != null && !thread.bridge.isHistoryReader() && thread.bridge.isPlanMode() == planMode) {
+            String lastBinding = thread.modelBindingIdentity;
+            if (thread.bridge != null && !thread.bridge.isHistoryReader() && thread.bridge.isPlanMode() == planMode
+                    && (lastBinding == null || lastBinding.equals(thread.bridge.bindingIdentity()))) {
                 return thread.bridge;
             }
-            HaifaRunBridge.ModelBinding binding = null;
-            String lastBinding = thread.modelBindingIdentity;
-            if (lastBinding != null && lastBinding.lastIndexOf('@') > 0) {
+            HaifaRunBridge.ModelBinding binding;
+            if (lastBinding == null) {
+                binding = runModelResolver.apply(json.createObjectNode());
+            } else {
+                int separator = lastBinding.lastIndexOf('@');
+                if (separator <= 0) throw ConversationException.conflict("Pending Run model is unavailable");
                 var resolverBody = json.createObjectNode();
                 resolverBody.putObject("context")
-                        .put("model_name", lastBinding.substring(0, lastBinding.lastIndexOf('@')))
+                        .put("model_name", lastBinding.substring(0, separator))
                         .put("mode", "flash").put("thinking_enabled", false);
                 try {
                     binding = runModelResolver.apply(resolverBody);
                 } catch (IllegalArgumentException unavailable) {
-                    // Historical Conversation reads remain possible when a model is disabled.
-                    // Interaction admission below still requires the exact original binding.
+                    throw ConversationException.conflict("Pending Run model is unavailable");
+                }
+                // Keep the reader attached until the original model revision can resume this Run.
+                if (!lastBinding.equals(binding.name() + "@" + binding.revision())) {
+                    throw ConversationException.conflict("Pending Run model is unavailable");
                 }
             }
-            if (binding == null) binding = runModelResolver.apply(json.createObjectNode());
             // The same published Tool registrations must be available when the SDK resumes
             // an approved Interaction after a process restart. The SDK still owns the
             // pending request and its side-effect admission; this bridge only restores it.
@@ -2549,11 +2556,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                     skillProjections.forRecovery(thread.skillSelection(), thread.skillVersions(), thread.sdkCaller), restored,
                     io.haifa.agent.superharness.server.config.SubagentRunConfiguration.disabled(),
                     planMode, projectId);
-            boolean claimBinding = thread.modelBindingIdentity == null
-                    || thread.modelBindingIdentity.equals(bridge.bindingIdentity());
-            // Conversation/run reads use shared SQLite. The last selected model is preferred
-            // so a pending Run resumes with its own model after a gateway restart.
-            attachBridge(thread, bridge, claimBinding, projectId);
+            attachBridge(thread, bridge, true, projectId);
             return bridge;
         } finally {
             thread.lock.unlock();
