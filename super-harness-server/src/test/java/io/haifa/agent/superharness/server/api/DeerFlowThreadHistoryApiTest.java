@@ -19,6 +19,31 @@ import org.junit.jupiter.api.Test;
 /** Transcript and history projections, restart recovery and the run list. */
 class DeerFlowThreadHistoryApiTest extends AbstractDeerFlowThreadRunApiTest {
     @Test
+    void reopeningHistoryDoesNotResolveAnExecutableModel() throws Exception {
+        String id = "offline-history";
+        createThread(id);
+        assertThat(client.send(runRequest(id, "durable question"), HttpResponse.BodyHandlers.ofString()).statusCode())
+                .isEqualTo(200);
+        String pagePath = "/api/threads/" + id + "/messages/page";
+        JsonNode original = getJson(pagePath);
+        assertThat(original.toString()).contains("durable question", "Haifa Agent SDK:");
+        var resolutions = new java.util.concurrent.atomic.AtomicInteger();
+        startApi(body -> {
+            resolutions.incrementAndGet();
+            throw new IllegalArgumentException("Model credentials unavailable");
+        });
+        assertThat(getJson(pagePath)).isEqualTo(original);
+        assertThat(getJson("/api/threads/" + id + "/state").toString()).contains("durable question");
+        assertThat(get("/api/threads/" + id + "/runs").statusCode()).isEqualTo(200);
+        assertThat(get("/api/threads/" + id + "/token-usage").statusCode()).isEqualTo(200);
+        assertThat(resolutions.get()).isZero();
+        assertThat(client.send(runRequest(id, "new question"), HttpResponse.BodyHandlers.ofString()).statusCode())
+                .isBetween(400, 499);
+        assertThat(resolutions.get()).isPositive();
+        assertThat(getJson(pagePath)).isEqualTo(original);
+    }
+
+    @Test
     void frozenUiProjectionEndpointsExposeStableTranscriptHistoryAndRunList() throws Exception {
         createThread("thread-projection");
         HttpResponse<String> first = client.send(

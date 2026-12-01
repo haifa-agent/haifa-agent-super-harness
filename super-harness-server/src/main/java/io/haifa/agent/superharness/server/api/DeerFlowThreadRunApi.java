@@ -76,6 +76,7 @@ public final class DeerFlowThreadRunApi implements HttpHandler, AutoCloseable {
     private static final int DIAGNOSTIC_LENGTH = 160;
 
     private final DeerFlowConversationService conversations;
+    private java.util.function.ToIntFunction<String> modelContextWindow = ignored -> 0;
 
     DeerFlowThreadRunApi(
             ObjectMapper json,
@@ -173,7 +174,7 @@ public final class DeerFlowThreadRunApi implements HttpHandler, AutoCloseable {
         this(json, runModelResolver, projectExists, workspaceChanges, dataDirectory, continuationKey,
                 runToolsForThread, mcpProjections, skillProjections, uploadContext, agentPromptResolver,
                 instructionDiagnostics, delegationProjections, childRunCapacity, executionExecutorFactory,
-                parentWallTimeMillisForTests, null);
+                parentWallTimeMillisForTests, null, ignored -> 0);
     }
 
     DeerFlowThreadRunApi(ObjectMapper json,
@@ -188,7 +189,8 @@ public final class DeerFlowThreadRunApi implements HttpHandler, AutoCloseable {
             io.haifa.agent.runtime.api.ChildRunCapacity childRunCapacity,
             Supplier<? extends ExecutorService> executionExecutorFactory,
             Long parentWallTimeMillisForTests,
-            Map<String, String> environment) throws IOException {
+            Map<String, String> environment, java.util.function.ToIntFunction<String> modelContextWindow) throws IOException {
+        this.modelContextWindow = modelContextWindow;
         this.conversations = new DeerFlowConversationService(json, runModelResolver, projectExists, workspaceChanges, dataDirectory, continuationKey,
                 runToolsForThread, mcpProjections, skillProjections, uploadContext, agentPromptResolver,
                 instructionDiagnostics, delegationProjections, childRunCapacity, executionExecutorFactory,
@@ -394,7 +396,7 @@ public final class DeerFlowThreadRunApi implements HttpHandler, AutoCloseable {
     }
 
     private void getThreadTokenUsage(HttpExchange exchange, String threadId) throws IOException {
-        sendJson(exchange, 200, conversations.getThreadTokenUsage(threadId, exchange.getRequestURI().getRawQuery()));
+        sendJson(exchange, 200, conversations.getThreadTokenUsage(threadId, exchange.getRequestURI().getRawQuery(), modelContextWindow));
     }
 
     private void cancelRun(HttpExchange exchange, String threadId, String runId) throws IOException {

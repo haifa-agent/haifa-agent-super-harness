@@ -3,16 +3,20 @@ package io.haifa.agent.superharness.server.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.haifa.agent.model.api.ModelMessageRole;
 import io.haifa.agent.superharness.server.config.ExecutionProviderConfig;
 import io.haifa.agent.superharness.server.testsupport.ControlledModel;
 import io.haifa.agent.superharness.server.testsupport.LocalProbeModelTestSupport;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -26,21 +30,7 @@ class ExecutionApprovalSessionHttpTest extends AbstractDeerFlowThreadRunApiTest 
     @Test
     @Timeout(90)
     void executionApprovalSurvivesRefreshAndConsentIsLimitedToOneSessionUntilRevoked() throws Exception {
-        var model = new ControlledModel((request, index) -> {
-            var messages = request.messages();
-            int lastUser = -1;
-            for (int i = 0; i < messages.size(); i++) {
-                if (messages.get(i).role() == ModelMessageRole.USER) lastUser = i;
-            }
-            boolean executed = messages.subList(lastUser + 1, messages.size()).stream()
-                    .anyMatch(message -> message.role() == ModelMessageRole.TOOL);
-            boolean hasExecutionTool = request.tools().stream().anyMatch(tool -> "execution_run".equals(tool.name()));
-            return executed || !hasExecutionTool
-                    ? ControlledModel.stop(request)
-                    : ControlledModel.call(request, "execution_run", Map.of(
-                            "mode", "COMMAND", "content", COMMAND, "purpose", PURPOSE, "timeoutMillis", 10_000));
-        });
-        var binding = LocalProbeModelTestSupport.binding(model);
+        var binding = LocalProbeModelTestSupport.binding(executionModel());
         startApi(Map.of(ExecutionProviderConfig.PROVIDER_ENVIRONMENT_KEY, "host-guarded"), ignored -> binding);
         String thread = "execution-approval-thread";
         createThread(thread);
@@ -79,6 +69,64 @@ class ExecutionApprovalSessionHttpTest extends AbstractDeerFlowThreadRunApiTest 
         assertWaitingAfterRejectedAutoApproval(thread, afterRevoke);
         assertExecuted(afterRevoke, submit(thread, afterRevoke, "approve"));
         assertConsent(thread, false);
+    }
+
+    @Test
+    @Timeout(90)
+    void missingExecutionCardRecoversOfflineWithoutAuthorizingExecution() throws Exception {
+        var binding = LocalProbeModelTestSupport.binding(executionModel());
+        var environment = Map.of(ExecutionProviderConfig.PROVIDER_ENVIRONMENT_KEY, "host-guarded");
+        startApi(environment, ignored -> binding);
+        String thread = "missing-execution-card";
+        createThread(thread);
+        PendingExecution pending = requestExecution(thread, "Restore my approval");
+        api.close();
+        api = null;
+
+        // The SDK committed the pending interaction before the gateway saved the presentation.
+        Path catalog = dataDirectory.resolve("owners/default/threads.json");
+        JsonNode contents = json.readTree(catalog.toFile());
+        ObjectNode entry = (ObjectNode) contents.path("threads").get(0);
+        assertThat(entry.path("thread_id").asText()).isEqualTo(thread);
+        assertThat(entry.path("interaction_displays").findValuesAsText("requestId"))
+                .containsExactly(pending.requestId());
+        entry.putArray("interaction_displays");
+        json.writeValue(catalog.toFile(), contents);
+
+        var executable = new AtomicBoolean(false);
+        var resolutions = new AtomicInteger();
+        startApi(environment, ignored -> {
+            resolutions.incrementAndGet();
+            if (!executable.get()) throw new IllegalArgumentException("Model credentials unavailable");
+            return binding;
+        });
+        assertThat(refreshedCard(thread, pending.requestId())).isEqualTo(pending.card());
+        assertThat(resolutions).hasValue(0);
+        assertThat(submit(thread, pending, "allow_session").statusCode()).isEqualTo(409);
+        assertThat(getJson(pending.location()).path("status").asText()).isEqualTo("interrupted");
+        assertConsent(thread, false);
+
+        executable.set(true);
+        assertExecuted(pending, submit(thread, pending, "allow_session"));
+        assertRecordedAnswer(thread, pending, "allow_session");
+        assertConsent(thread, true);
+    }
+
+    private static ControlledModel executionModel() {
+        return new ControlledModel((request, index) -> {
+            var messages = request.messages();
+            int lastUser = -1;
+            for (int i = 0; i < messages.size(); i++) {
+                if (messages.get(i).role() == ModelMessageRole.USER) lastUser = i;
+            }
+            boolean executed = messages.subList(lastUser + 1, messages.size()).stream()
+                    .anyMatch(message -> message.role() == ModelMessageRole.TOOL);
+            boolean hasExecutionTool = request.tools().stream().anyMatch(tool -> "execution_run".equals(tool.name()));
+            return executed || !hasExecutionTool
+                    ? ControlledModel.stop(request)
+                    : ControlledModel.call(request, "execution_run", Map.of(
+                            "mode", "COMMAND", "content", COMMAND, "purpose", PURPOSE, "timeoutMillis", 10_000));
+        });
     }
 
     private PendingExecution requestExecution(String thread, String prompt) throws Exception {

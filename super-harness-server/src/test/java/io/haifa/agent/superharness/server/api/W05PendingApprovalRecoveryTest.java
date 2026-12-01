@@ -30,8 +30,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.crypto.SecretKey;
@@ -55,7 +55,7 @@ class W05PendingApprovalRecoveryTest {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
     private final AtomicInteger toolInvocations = new AtomicInteger();
-    private final AtomicBoolean secondModelAvailable = new AtomicBoolean(true);
+    private final AtomicReference<String> secondRevision = new AtomicReference<>("1.0.0");
     private final SecretKey continuationKey = new SecretKeySpec(new byte[32], "AES");
     private final HaifaPublicInteractionSpikeTest.ApprovalProbeModel model =
             new HaifaPublicInteractionSpikeTest.ApprovalProbeModel();
@@ -255,7 +255,7 @@ class W05PendingApprovalRecoveryTest {
                 withModel(ordinaryRunBody("second approval"), "interaction-probe"));
         String requestId = requestId(humanInputCard(pending.body()));
         api.close();
-        secondModelAvailable.set(false);
+        secondRevision.set(null);
         startServerWithModelSwitch();
         assertThat(getJson("/api/threads/cross-model-unavailable/state").toString())
                 .contains(requestId);
@@ -264,25 +264,36 @@ class W05PendingApprovalRecoveryTest {
         assertThat(refused.statusCode()).as(refused.body()).isEqualTo(409);
         assertThat(refused.body()).contains("Pending Run model is unavailable");
         assertThat(toolInvocations).hasValue(0);
-        System.out.println("W03_PENDING_MODEL_UNAVAILABLE_EVIDENCE request=" + requestId
-                + " status=409 tool_calls=0");
+        String approval = hiddenResponseBody(requestId, "approve", "approve");
+        String stream = "/api/threads/cross-model-unavailable/runs/stream";
+        secondRevision.set("2.0.0");
+        assertThat(postJson(stream, approval).statusCode()).isEqualTo(409);
+        assertThat(toolInvocations).hasValue(0);
+
+        secondRevision.set("1.0.0");
+        HttpResponse<String> recovered = postJson(stream, approval);
+        assertThat(recovered.statusCode()).as(recovered.body()).isEqualTo(200);
+        assertThat(recovered.headers().firstValue("content-location"))
+                .isEqualTo(pending.headers().firstValue("content-location"));
+        assertThat(recovered.body()).contains("interaction resolved", "event: end");
+        assertThat(postJson(stream, approval).statusCode()).isEqualTo(409);
+        assertThat(toolInvocations).hasValue(1);
     }
 
     private void startServerWithModelSwitch() throws Exception {
         var first = LocalProbeModelTestSupport.binding();
-        var second = new HaifaRunBridge.ModelBinding(
-                "interaction-probe", "1.0.0", model,
-                HaifaPublicInteractionSpikeTest.modelSnapshot());
         api = DeerFlowBootstrapApi.createForInteractionTests(
                 new LocalServerConfiguration("local", InetAddress.getByName("127.0.0.1"), 0),
                 dataDirectory,
                 continuationKey,
                 body -> {
                     if ("interaction-probe".equals(body.path("context").path("model_name").asText())) {
-                        if (!secondModelAvailable.get()) {
+                        String revision = secondRevision.get();
+                        if (revision == null) {
                             throw new IllegalArgumentException("Model is unavailable");
                         }
-                        return second;
+                        return new HaifaRunBridge.ModelBinding(
+                                "interaction-probe", revision, model, HaifaPublicInteractionSpikeTest.modelSnapshot());
                     }
                     return first;
                 },

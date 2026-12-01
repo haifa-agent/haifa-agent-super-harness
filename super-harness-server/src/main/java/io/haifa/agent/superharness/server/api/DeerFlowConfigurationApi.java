@@ -131,6 +131,12 @@ final class DeerFlowConfigurationApi implements HttpHandler {
                 externalCredentialResolver, "externalCredentialResolver must not be null");
     }
 
+    int modelContextWindow(String name) {
+        return store.models().stream().filter(model -> name.equals(model.path("name").asText()))
+                .mapToInt(model -> positiveOr(model, "context_window", DEFAULT_CONTEXT_WINDOW))
+                .findFirst().orElse(0);
+    }
+
     HaifaRunBridge.ModelBinding resolveRunModel(JsonNode body) {
         JsonNode context = body.path("context");
         boolean bootstrap = isBootstrap(body);

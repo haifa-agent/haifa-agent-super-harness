@@ -49,6 +49,7 @@ import io.haifa.agent.superharness.events.ProjectionGap;
 import io.haifa.agent.superharness.events.ReplayResult;
 import io.haifa.agent.superharness.events.RunTerminalKind;
 import io.haifa.agent.superharness.server.config.ApprovalPolicyConfig;
+import io.haifa.agent.superharness.server.config.ExecutionProvider;
 import io.haifa.agent.superharness.server.config.McpRunTools;
 import io.haifa.agent.superharness.server.config.HostShellToolConfig;
 import io.haifa.agent.superharness.server.config.SkillScriptToolConfig;
@@ -1490,7 +1491,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         if (latestHuman != null && latestHuman.get("run_id") instanceof String value) {
             AgentRunId runId = new AgentRunId(value);
             RunRecord cachedRun = runs.get(value);
-            HaifaRunBridge bridge = cachedRun == null ? bridgeForPersistedThread(thread) : cachedRun.bridge;
+            HaifaRunBridge bridge = cachedRun == null ? bridgeForHistory(thread) : cachedRun.bridge;
             AgentRunSnapshot snapshot = bridge.snapshot(runId);
             if (snapshot.status() == AgentRunStatus.FAILED || snapshot.status() == AgentRunStatus.TIMEOUT) {
                 Map<String, Object> failure = new LinkedHashMap<>();
@@ -1536,7 +1537,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
      * The public SDK Run state decides whether its Tool transcript has settled.
      */
     private boolean isTerminalRun(ThreadRecord thread, AgentRunId runId, RunRecord cached) {
-        HaifaRunBridge bridge = cached == null ? bridgeForPersistedThread(thread) : cached.bridge;
+        HaifaRunBridge bridge = cached == null ? bridgeForHistory(thread) : cached.bridge;
         return isKnownTerminal(() -> bridge.findRun(runId));
     }
 
@@ -1553,7 +1554,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
             RunRecord cached, FeedRows output) {
         if (!runId.value().equals(output.supportRun)) {
             output.supportRun = runId.value();
-            HaifaRunBridge bridge = cached == null ? bridgeForPersistedThread(thread) : cached.bridge;
+            HaifaRunBridge bridge = cached == null ? bridgeForHistory(thread) : cached.bridge;
             output.supportTerminal = isKnownTerminal(() -> bridge.findRun(runId));
             List<ToolCallView> calls = bridge.toolCalls(runId);
             List<ToolCallView> visible = DeerFlowToolTranscriptProjection.upToClarificationBoundary(calls);
@@ -1870,6 +1871,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                     }
                     // Steer continues an existing declaration; terminal history may admit a fresh
                     // Turn from trusted current configuration without migrating its old Runs.
+                    recoverExecutionBridge(thread, active);
                     if (!pendingPromptAvailable(thread, active)) {
                         throw ConversationException.conflict("Pending Run prompt or agent identity is unavailable");
                     }
@@ -2143,6 +2145,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
             if (run == null || !run.threadId.equals(thread.threadId)) {
                 throw ConversationException.conflict("Thread has no matching Interaction");
             }
+            recoverExecutionBridge(thread, run);
             if (!pendingPromptAvailable(thread, run)) {
                 throw ConversationException.conflict("Pending Run prompt or agent identity is unavailable");
             }
@@ -2472,31 +2475,58 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         }
     }
 
-    private HaifaRunBridge bridgeForPersistedThread(ThreadRecord thread) {
-        return bridgeForPersistedThread(thread, null);
-    }
-
-    private HaifaRunBridge bridgeForPersistedThread(ThreadRecord thread, Boolean planMode) {
+    private HaifaRunBridge bridgeForHistory(ThreadRecord thread) {
         thread.lock.lock();
         try {
-            if (thread.bridge != null && (planMode == null || thread.bridge.isPlanMode() == planMode)) {
+            if (thread.bridge == null) {
+                HaifaRunBridge reader = HaifaRunBridge.historyReader(
+                        foundation, thread.sdkCaller, recordedPromptSignature(thread));
+                attachBridge(thread, reader, false, thread.runProjectId());
+            }
+            return thread.bridge;
+        } finally {
+            thread.lock.unlock();
+        }
+    }
+
+    /** Recover executable configuration only when the user acts on a restored Run. */
+    private void recoverExecutionBridge(ThreadRecord thread, RunRecord run) throws ConversationException {
+        if (!run.bridge.isHistoryReader()) return;
+        try {
+            run.bridge = bridgeForPersistedThread(thread, run.bridge.wasPlanMode(run.runId));
+        } catch (IllegalArgumentException unavailable) {
+            throw ConversationException.conflict("Pending Run configuration is unavailable");
+        }
+    }
+
+    private HaifaRunBridge bridgeForPersistedThread(ThreadRecord thread, boolean planMode) {
+        thread.lock.lock();
+        try {
+            String lastBinding = thread.modelBindingIdentity;
+            if (thread.bridge != null && !thread.bridge.isHistoryReader() && thread.bridge.isPlanMode() == planMode
+                    && (lastBinding == null || lastBinding.equals(thread.bridge.bindingIdentity()))) {
                 return thread.bridge;
             }
-            HaifaRunBridge.ModelBinding binding = null;
-            String lastBinding = thread.modelBindingIdentity;
-            if (lastBinding != null && lastBinding.lastIndexOf('@') > 0) {
+            HaifaRunBridge.ModelBinding binding;
+            if (lastBinding == null) {
+                binding = runModelResolver.apply(json.createObjectNode());
+            } else {
+                int separator = lastBinding.lastIndexOf('@');
+                if (separator <= 0) throw ConversationException.conflict("Pending Run model is unavailable");
                 var resolverBody = json.createObjectNode();
                 resolverBody.putObject("context")
-                        .put("model_name", lastBinding.substring(0, lastBinding.lastIndexOf('@')))
+                        .put("model_name", lastBinding.substring(0, separator))
                         .put("mode", "flash").put("thinking_enabled", false);
                 try {
                     binding = runModelResolver.apply(resolverBody);
                 } catch (IllegalArgumentException unavailable) {
-                    // Historical Conversation reads remain possible when a model is disabled.
-                    // Interaction admission below still requires the exact original binding.
+                    throw ConversationException.conflict("Pending Run model is unavailable");
+                }
+                // Keep the reader attached until the original model revision can resume this Run.
+                if (!lastBinding.equals(binding.name() + "@" + binding.revision())) {
+                    throw ConversationException.conflict("Pending Run model is unavailable");
                 }
             }
-            if (binding == null) binding = runModelResolver.apply(json.createObjectNode());
             // The same published Tool registrations must be available when the SDK resumes
             // an approved Interaction after a process restart. The SDK still owns the
             // pending request and its side-effect admission; this bridge only restores it.
@@ -2525,12 +2555,8 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
             HaifaRunBridge bridge = newBridge(binding, thread, mcpProjection,
                     skillProjections.forRecovery(thread.skillSelection(), thread.skillVersions(), thread.sdkCaller), restored,
                     io.haifa.agent.superharness.server.config.SubagentRunConfiguration.disabled(),
-                    Boolean.TRUE.equals(planMode), projectId);
-            boolean claimBinding = thread.modelBindingIdentity == null
-                    || thread.modelBindingIdentity.equals(bridge.bindingIdentity());
-            // Conversation/run reads use shared SQLite. The last selected model is preferred
-            // so a pending Run resumes with its own model after a gateway restart.
-            attachBridge(thread, bridge, claimBinding, projectId);
+                    planMode, projectId);
+            attachBridge(thread, bridge, true, projectId);
             return bridge;
         } finally {
             thread.lock.unlock();
@@ -2762,7 +2788,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
             // A Run that outlived the previous process has no in-memory bridge: rebuild the read
             // bridge from the persisted Thread so its completion can still be observed.
             try {
-                candidate = AccessOwner.call(ownerId, () -> bridgeForPersistedThread(thread));
+                candidate = AccessOwner.call(ownerId, () -> bridgeForHistory(thread));
             } catch (RuntimeException unavailable) {
                 followedRuns.remove(runId);
                 throw new ScheduledRunLauncher.InspectionUnavailableException(
@@ -2823,7 +2849,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                     return Optional.<ScheduledRunInspection>empty();
                 }
                 try {
-                    bridge = bridgeForPersistedThread(thread);
+                    bridge = bridgeForHistory(thread);
                 } catch (RuntimeException unavailable) {
                     throw new ScheduledRunLauncher.InspectionUnavailableException(
                             "Background Run bridge is unavailable", unavailable);
@@ -2959,8 +2985,8 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     }
 
     private boolean pendingPromptAvailable(ThreadRecord thread, RunRecord run) {
-        if (!validPromptMetadata(thread)) return false;
-        String expected = (String) thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY);
+        String expected = recordedPromptSignature(thread);
+        if (!validAgentMetadata(thread) || expected.isEmpty()) return false;
         try {
             var body = json.createObjectNode();
             var context = body.putObject("context");
@@ -2977,10 +3003,9 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         }
     }
 
-    private static boolean validPromptMetadata(ThreadRecord thread) {
-        return validAgentMetadata(thread)
-                && thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY) instanceof String signature
-                && signature.matches("[0-9a-f]{64}");
+    private static String recordedPromptSignature(ThreadRecord thread) {
+        return thread.metadata.get(LEAD_SIGNATURE_METADATA_KEY) instanceof String signature
+                && signature.matches("[0-9a-f]{64}") ? signature : "";
     }
 
     private void attachBridge(ThreadRecord thread, HaifaRunBridge bridge, boolean claimBinding,
@@ -4019,7 +4044,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                     }
                 });
         if (thread.persistedSessionId != null) {
-            HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+            HaifaRunBridge bridge = bridgeForHistory(thread);
             for (ConversationTurn turn : newestRunTurns(thread, bridge)) {
                 turn.runId().ifPresent(runId -> {
                     if (seen.add(runId.value())) {
@@ -4031,7 +4056,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         if (candidateRunIds.isEmpty()) {
             return Optional.empty();
         }
-        HaifaRunBridge fallbackBridge = thread.persistedSessionId != null ? bridgeForPersistedThread(thread) : null;
+        HaifaRunBridge fallbackBridge = thread.persistedSessionId != null ? bridgeForHistory(thread) : null;
         for (AgentRunId runId : candidateRunIds) {
             RunRecord run = runs.get(runId.value());
             HaifaRunBridge bridge = (run != null && run.bridge != null) ? run.bridge : fallbackBridge;
@@ -4165,7 +4190,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         if (thread.persistedSessionId == null) {
             return 0;
         }
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         Optional<ConversationTurnCursor> cursor = Optional.empty();
         int pages = 0;
         int count = 0;
@@ -4364,7 +4389,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     }
 
     /** The frozen UI treats a JSON null response as unavailable Usage, without displaying zero. */
-    Object getThreadTokenUsage(String threadId, String rawQuery) throws ConversationException {
+    Object getThreadTokenUsage(String threadId, String rawQuery, java.util.function.ToIntFunction<String> modelContextWindow) throws ConversationException {
         ThreadRecord thread = threads.get(threadId);
         if (thread == null) {
             throw ConversationException.notFound("Thread not found");
@@ -4430,14 +4455,24 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         response.put("total_runs", totalRuns);
         response.put("by_model", modelBreakdown);
         response.put("by_caller", null); // The public Run Usage has no caller attribution.
-        response.put("context_usage", contextUsage(thread, threadRuns));
+        response.put("context_usage", contextUsage(thread, threadRuns, modelContextWindow));
         return response;
     }
 
-    private Map<String, Object> contextUsage(ThreadRecord thread, List<RunRecord> threadRuns) {
+    private Map<String, Object> contextUsage(ThreadRecord thread, List<RunRecord> threadRuns,
+            java.util.function.ToIntFunction<String> modelContextWindow) {
         if (threadRuns.isEmpty()) return null;
         RunRecord latest = threadRuns.getFirst();
-        int maxContextTokens = latest.bridge.modelContextWindow();
+        int maxContextTokens;
+        if (latest.bridge.isHistoryReader()) {
+            // The configured context window is optional display metadata for an archived Run.
+            String identity = thread.modelBindingIdentity;
+            if (identity == null || identity.lastIndexOf('@') <= 0) return null;
+            maxContextTokens = modelContextWindow.applyAsInt(identity.substring(0, identity.lastIndexOf('@')));
+            if (maxContextTokens <= 0) return null;
+        } else {
+            maxContextTokens = latest.bridge.modelContextWindow();
+        }
         if (maxContextTokens <= 0) return null;
         RunUsageFacts facts = usageFacts(thread, latest, latest.runId, isTerminalRun(thread, latest.runId, latest));
         long tokenCount = facts.complete() ? Math.max(0L, facts.lastInputTokens()) : 0L;
@@ -4467,7 +4502,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     private RunUsageFacts usageFacts(ThreadRecord thread, RunRecord cached, AgentRunId runId, boolean terminal) {
         RunUsageFacts known = runUsageFacts.get(runId.value());
         if (known != null) return known;
-        HaifaRunBridge bridge = cached == null ? bridgeForPersistedThread(thread) : cached.bridge;
+        HaifaRunBridge bridge = cached == null ? bridgeForHistory(thread) : cached.bridge;
         if (!terminal) {
             return new RunUsageFacts(Map.of(), Map.of(), Map.of(), lastModelInputTokens(bridge, runId), true);
         }
@@ -4864,7 +4899,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
 
     private Map<Long, Integer> computeTurnOrdinals(ThreadRecord thread) {
         if (thread.persistedSessionId == null) return Map.of();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         // Wire IDs are per-Run ordinals, not ordinals within the requested page or retained
         // state window. Scan from the first durable turn under the existing 100-page cap.
         Map<String, Integer> counts = new HashMap<>();
@@ -4892,7 +4927,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
 
     private Optional<String> findAssistantTurnText(ThreadRecord thread, AgentRunId runId, int ordinal) {
         if (thread.persistedSessionId == null) return Optional.empty();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         Optional<ConversationTurnCursor> cursor = Optional.empty();
         int currentOrdinal = 0;
         int pages = 0;
@@ -4985,7 +5020,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     private List<HistoryProjection> historyProjections(
             ThreadRecord thread, int limit, Long exclusiveBeforeSequence) {
         if (thread.persistedSessionId == null) return List.of();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         HistoryAccumulator accumulator =
                 new HistoryAccumulator(limit, exclusiveBeforeSequence, clarificationRunIds(thread));
         Optional<ConversationTurnCursor> cursor = Optional.empty();
@@ -5199,7 +5234,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
             List<Map<String, Object>> messages,
             Set<String> visibleAssistantMessageIds,
             RunUsageFacts usageFacts) {
-        HaifaRunBridge bridge = cached == null ? bridgeForPersistedThread(thread) : cached.bridge;
+        HaifaRunBridge bridge = cached == null ? bridgeForHistory(thread) : cached.bridge;
         List<ToolCallView> calls = bridge.toolCalls(runId);
         List<ToolCallView> visible = DeerFlowToolTranscriptProjection.upToClarificationBoundary(calls);
         List<List<ToolCallView>> rounds = toolCallRounds(bridge, runId, visible);
@@ -5401,7 +5436,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                     .forEach(run -> runIds.putIfAbsent(run.runId.value(), run.runId));
         }
         if (runIds.isEmpty()) return List.of();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         return runIds.values().stream()
                 .flatMap(runId -> DeerFlowToolTranscriptProjection.artifactPaths(bridge.toolCalls(runId)).stream())
                 .distinct()
@@ -5499,6 +5534,15 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                 display.question(), display.context(), display.options());
     }
 
+    private ExecutionProvider approvalDisplayProvider(HaifaRunBridge bridge, ToolCallView call) {
+        if (!bridge.isHistoryReader() || !"execution_run".equals(call.toolName())) {
+            return bridge.executionProviderKind();
+        }
+        // A history reader has no tools. Read the configured provider without binding a workspace.
+        var configured = executionProviderConfig(null);
+        return configured == null ? ExecutionProvider.DISABLED : configured.provider();
+    }
+
     /** Persist only the SDK's safe card presentation before exposing or answering this request. */
     private PersistentThreadCatalog.InteractionDisplay ensureSavedPendingDisplay(
             ThreadRecord thread, RunRecord run, InteractionView view) throws IOException {
@@ -5522,7 +5566,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
                 .max()
                 .orElse(0);
         JsonNode toolApproval = ToolApprovalCard.targetCall(view, run.bridge.toolCalls(run.runId))
-                .map(call -> ToolApprovalCard.build(view, call, run.bridge.executionProviderKind(),
+                .map(call -> ToolApprovalCard.build(view, call, approvalDisplayProvider(run.bridge, call),
                         io.haifa.agent.superharness.server.tool.web.WebToolConfig.fromEnvironment(environment)))
                 .orElse(null);
         var display = new PersistentThreadCatalog.InteractionDisplay(
@@ -5566,7 +5610,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         try {
             RunRecord cached = runs.get(display.runId());
             HaifaRunBridge bridge = cached != null && cached.threadId.equals(thread.threadId)
-                    ? cached.bridge : bridgeForPersistedThread(thread);
+                    ? cached.bridge : bridgeForHistory(thread);
             return bridge.pendingInteraction(new AgentRunId(display.runId()))
                     .filter(view -> view.requestId().value().equals(display.requestId()))
                     .isPresent();
@@ -5583,7 +5627,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
     private List<ConversationTurn> scanTurns(
             ThreadRecord thread, int retention, Long exclusiveBeforeSequence) {
         if (thread.persistedSessionId == null) return List.of();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         Set<String> clarificationRuns = clarificationRunIds(thread);
         Deque<ConversationTurn> retained = new ArrayDeque<>(Math.min(retention, 256));
         Optional<ConversationTurnCursor> cursor = Optional.empty();
@@ -5627,7 +5671,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         // A newly created Thread has no SDK session or durable Runs. Do not construct a
         // recovery bridge merely to reject a response addressed to another Thread.
         if (thread.persistedSessionId == null) return List.of();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         List<RunRecord> result = new ArrayList<>();
         for (ConversationTurn turn : newestRunTurns(thread, bridge)) {
             restoreRunFromTurn(thread, turn, bridge).ifPresent(result::add);
@@ -5656,7 +5700,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
 
     private void restorePendingInteractionRuns(ThreadRecord thread, List<ConversationTurn> turns) {
         if (thread.persistedSessionId == null) return;
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         for (ConversationTurn turn : turns) {
             if (turn.role() != io.haifa.agent.core.message.MessageRole.USER || turn.runId().isEmpty()) continue;
             AgentRunId runId = turn.runId().orElseThrow();
@@ -5705,7 +5749,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         if (snapshot.isEmpty()) return Optional.empty();
         var status = snapshot.orElseThrow().status();
         HaifaRunBridge runBridge = bridge;
-        if (status == AgentRunStatus.WAITING_APPROVAL || status == AgentRunStatus.WAITING_INTERACTION) {
+        if (!bridge.isHistoryReader() && (status == AgentRunStatus.WAITING_APPROVAL || status == AgentRunStatus.WAITING_INTERACTION)) {
             // Plan authoring is frozen at admission, even before the model first invokes write_todos.
             runBridge = bridgeForPersistedThread(thread, bridge.wasPlanMode(requested));
         }
@@ -5752,7 +5796,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
         RunRecord cached = runs.get(runId);
         if (cached != null && cached.threadId.equals(thread.threadId)) return Optional.of(cached);
         if (thread.persistedSessionId == null) return Optional.empty();
-        HaifaRunBridge bridge = bridgeForPersistedThread(thread);
+        HaifaRunBridge bridge = bridgeForHistory(thread);
         AgentRunId requested;
         try {
             requested = new AgentRunId(runId);
@@ -5786,12 +5830,12 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
 
     void resetTurnPageReads(String threadId) {
         ThreadRecord thread = java.util.Objects.requireNonNull(threads.get(threadId));
-        bridgeForPersistedThread(thread).resetTurnPageReads();
+        bridgeForHistory(thread).resetTurnPageReads();
     }
 
     long turnPageReads(String threadId) {
         ThreadRecord thread = java.util.Objects.requireNonNull(threads.get(threadId));
-        return bridgeForPersistedThread(thread).turnPageReads();
+        return bridgeForHistory(thread).turnPageReads();
     }
 
     boolean hasAttachedBridge(String threadId) {
@@ -6759,7 +6803,7 @@ public class DeerFlowConversationService implements AutoCloseable, ScheduledRunL
          * false and is never projected as a user bubble.
          */
         private final boolean liveHumanEcho;
-        private final HaifaRunBridge bridge;
+        private volatile HaifaRunBridge bridge;
         private final BoundedRunEventProjector projector;
         private final Instant createdAt;
         private final long humanSequence;
