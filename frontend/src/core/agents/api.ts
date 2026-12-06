@@ -1,4 +1,5 @@
 import { fetch } from "@/core/api/fetcher";
+import { PRODUCT_NAME } from "@/core/branding";
 import { getBackendBaseURL } from "@/core/config";
 export { fetchAgentsApiEnabled } from "@/core/features/api";
 
@@ -98,7 +99,7 @@ export async function checkAgentName(
     );
   } catch {
     throw new AgentNameCheckError(
-      "Could not reach the DeerFlow backend.",
+      `Could not reach the ${PRODUCT_NAME} backend.`,
       "backend_unreachable",
     );
   }
@@ -110,7 +111,7 @@ export async function checkAgentName(
     }
     if (BACKEND_UNAVAILABLE_STATUSES.has(res.status)) {
       throw new AgentNameCheckError(
-        "Could not reach the DeerFlow backend.",
+        `Could not reach the ${PRODUCT_NAME} backend.`,
         "backend_unreachable",
       );
     }

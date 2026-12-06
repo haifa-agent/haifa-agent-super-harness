@@ -1,0 +1,988 @@
+diff --git a/frontend/src/app/(auth)/login/page.tsx b/frontend/src/app/(auth)/login/page.tsx
+index bceb594..ef602d5 100644
+--- a/frontend/src/app/(auth)/login/page.tsx
++++ b/frontend/src/app/(auth)/login/page.tsx
+@@ -23,0 +24 @@ import { parseAuthError } from "@/core/auth/types";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -217 +218,3 @@ export default function LoginPage() {
+-          <h1 className="text-foreground font-serif text-3xl">DeerFlow</h1>
++          <h1 className="text-foreground font-serif text-3xl">
++            {PRODUCT_NAME}
++          </h1>
+diff --git a/frontend/src/app/(auth)/setup/page.tsx b/frontend/src/app/(auth)/setup/page.tsx
+index d212025..1e96da8 100644
+--- a/frontend/src/app/(auth)/setup/page.tsx
++++ b/frontend/src/app/(auth)/setup/page.tsx
+@@ -18,0 +19 @@ import { parseAuthError } from "@/core/auth/types";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -223 +224 @@ export default function SetupPage() {
+-            <h1 className="font-serif text-3xl">DeerFlow</h1>
++            <h1 className="font-serif text-3xl">{PRODUCT_NAME}</h1>
+@@ -298 +299 @@ export default function SetupPage() {
+-          <h1 className="font-serif text-3xl">DeerFlow</h1>
++          <h1 className="font-serif text-3xl">{PRODUCT_NAME}</h1>
+diff --git a/frontend/src/app/[lang]/docs/layout.tsx b/frontend/src/app/[lang]/docs/layout.tsx
+index 292fefb..d3a1323 100644
+--- a/frontend/src/app/[lang]/docs/layout.tsx
++++ b/frontend/src/app/[lang]/docs/layout.tsx
+@@ -9,0 +10 @@ import { Header } from "@/components/landing/header";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -35 +36 @@ export default async function DocLayout({ children, params }) {
+-        docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/main/frontend"
++        docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/e545c28ac301e6f9feae247c513d8ea8f83df294/frontend"
+@@ -39,0 +41,5 @@ export default async function DocLayout({ children, params }) {
++        <aside className="text-muted-foreground border-b px-6 py-3 text-sm">
++          {lang === "zh"
++            ? `以下为冻结 DeerFlow 前端附带的上游参考文档。部署、配置与能力范围请以 ${PRODUCT_NAME} 项目 README 为准。`
++            : `These are upstream reference docs bundled with the pinned DeerFlow frontend. See the ${PRODUCT_NAME} project README for deployment, configuration, and supported capabilities.`}
++        </aside>
+diff --git a/frontend/src/app/blog/layout.tsx b/frontend/src/app/blog/layout.tsx
+index f5e2beb..dab941b 100644
+--- a/frontend/src/app/blog/layout.tsx
++++ b/frontend/src/app/blog/layout.tsx
+@@ -28 +28 @@ export default async function BlogLayout({ children }) {
+-      docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/main/frontend"
++      docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/e545c28ac301e6f9feae247c513d8ea8f83df294/frontend"
+diff --git a/frontend/src/app/github-stars/route.ts b/frontend/src/app/github-stars/route.ts
+index d681591..51b72e9 100644
+--- a/frontend/src/app/github-stars/route.ts
++++ b/frontend/src/app/github-stars/route.ts
+@@ -0,0 +1 @@
++import { PRODUCT_LINKS } from "@/core/branding";
+@@ -18,8 +19,4 @@ export async function GET() {
+-    const response = await fetch(
+-      "https://api.github.com/repos/bytedance/deer-flow",
+-      {
+-        headers: {
+-          Authorization: `Bearer ${token}`,
+-          "Content-Type": "application/json",
+-        },
+-        next: { revalidate: 3600 },
++    const response = await fetch(PRODUCT_LINKS.repositoryApi, {
++      headers: {
++        Authorization: `Bearer ${token}`,
++        "Content-Type": "application/json",
+@@ -27 +24,2 @@ export async function GET() {
+-    );
++      next: { revalidate: 3600 },
++    });
+diff --git a/frontend/src/app/layout.tsx b/frontend/src/app/layout.tsx
+index ac8adf3..f9dcac2 100644
+--- a/frontend/src/app/layout.tsx
++++ b/frontend/src/app/layout.tsx
+@@ -5,0 +6 @@ import { ThemeProvider } from "@/components/theme-provider";
++import { PRODUCT_DESCRIPTION, PRODUCT_NAME } from "@/core/branding";
+@@ -9,2 +10,2 @@ export const metadata: Metadata = {
+-  title: "DeerFlow",
+-  description: "A LangChain-based framework for building super agents.",
++  title: PRODUCT_NAME,
++  description: PRODUCT_DESCRIPTION,
+diff --git a/frontend/src/components/landing/footer.tsx b/frontend/src/components/landing/footer.tsx
+index 0c86be2..d34c90f 100644
+--- a/frontend/src/components/landing/footer.tsx
++++ b/frontend/src/components/landing/footer.tsx
+@@ -2,0 +3 @@ import { useMemo } from "react";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -25,2 +26,4 @@ export function Footer({ className }: FooterProps) {
+-        <p>Licensed under MIT License</p>
+-        <p>&copy; {year} DeerFlow</p>
++        <p>Includes the MIT-licensed DeerFlow frontend</p>
++        <p>
++          &copy; {year} {PRODUCT_NAME}
++        </p>
+diff --git a/frontend/src/components/landing/header.tsx b/frontend/src/components/landing/header.tsx
+index 5de6076..1c3cc89 100644
+--- a/frontend/src/components/landing/header.tsx
++++ b/frontend/src/components/landing/header.tsx
+@@ -4,0 +5 @@ import { Button } from "@/components/ui/button";
++import { PRODUCT_LINKS, PRODUCT_NAME } from "@/core/branding";
+@@ -32 +33 @@ export async function Header({ className, homeURL, locale }: HeaderProps) {
+-          href={homeURL ?? "https://github.com/bytedance/deer-flow"}
++          href={homeURL ?? PRODUCT_LINKS.home}
+@@ -35 +36 @@ export async function Header({ className, homeURL, locale }: HeaderProps) {
+-          className="font-serif text-xl whitespace-nowrap"
++          className="min-w-0 font-serif text-sm leading-tight sm:text-base lg:text-xl"
+@@ -37 +38 @@ export async function Header({ className, homeURL, locale }: HeaderProps) {
+-          DeerFlow
++          {PRODUCT_NAME}
+@@ -54 +55 @@ export async function Header({ className, homeURL, locale }: HeaderProps) {
+-      <div className="relative">
++      <div className="relative shrink-0">
+@@ -69 +70 @@ export async function Header({ className, homeURL, locale }: HeaderProps) {
+-            href="https://github.com/bytedance/deer-flow"
++            href={PRODUCT_LINKS.repository}
+diff --git a/frontend/src/components/landing/hero.tsx b/frontend/src/components/landing/hero.tsx
+index a97255f..0009f99 100644
+--- a/frontend/src/components/landing/hero.tsx
++++ b/frontend/src/components/landing/hero.tsx
+@@ -11,0 +12 @@ import { FlickeringGrid } from "@/components/ui/flickering-grid";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -13 +13,0 @@ import { useRenderActivity } from "@/core/dom/render-activity";
+-import { env } from "@/env";
+@@ -70 +70 @@ export function Hero({ className }: { className?: string }) {
+-          DeerFlow
++          {PRODUCT_NAME}
+@@ -76,12 +75,0 @@ export function Hero({ className }: { className?: string }) {
+-        {env.NEXT_PUBLIC_STATIC_WEBSITE_ONLY && (
+-          <a
+-            href="https://byteplus.com"
+-            target="_blank"
+-            rel="noopener noreferrer"
+-          >
+-            <div className="mt-4 flex size-fit items-center rounded-lg border border-white px-3 text-center text-shadow-sm">
+-              <span>In partnership with</span>&nbsp;
+-              <BytePlusIcon className="h-4" />
+-            </div>
+-          </a>
+-        )}
+@@ -89,3 +77,4 @@ export function Hero({ className }: { className?: string }) {
+-          An open-source SuperAgent harness that researches, codes, and creates.
+-          With the help of sandboxes, memories, tools, skills and subagents, it
+-          handles different levels of tasks that could take minutes to hours.
++          An agent workspace powered by Haifa Agent for research, coding, and
++          creating artifacts. With the help of sandboxes, memories, tools,
++          skills and subagents, it handles different levels of tasks that could
++          take minutes to hours.
+@@ -95 +84 @@ export function Hero({ className }: { className?: string }) {
+-            <span className="text-md">Get Started with 2.0</span>
++            <span className="text-md">Get Started</span>
+@@ -144,46 +132,0 @@ function HeroWordRotate({
+-
+-function BytePlusIcon(props: React.SVGProps<SVGSVGElement>) {
+-  return (
+-    <svg
+-      width={80}
+-      height={24}
+-      viewBox="0 0 120 24"
+-      fill="none"
+-      xmlns="http://www.w3.org/2000/svg"
+-      {...props}
+-    >
+-      <path
+-        d="M30.8027 3.64648H37.9333C38.8894 3.64648 39.7259 3.81911 40.4297 4.16435C41.1334 4.50959 41.6911 4.98761 42.0762 5.59843C42.4613 6.20924 42.6472 6.88644 42.6472 7.6566C42.6472 8.34708 42.4746 8.99773 42.1426 9.58198C41.7973 10.1795 41.3326 10.631 40.7483 10.9629C41.5583 11.3082 42.1691 11.8128 42.5808 12.49C42.9924 13.1672 43.1916 13.9108 43.1916 14.734C43.1916 15.5175 42.9924 16.208 42.5941 16.8188C42.1957 17.4296 41.638 17.9209 40.921 18.2661C40.2039 18.6246 39.3408 18.7973 38.3449 18.7973H30.8027V3.64648ZM37.8005 9.99361C38.4113 9.99361 38.9026 9.82099 39.2877 9.47575C39.6728 9.13051 39.8587 8.69232 39.8587 8.1479C39.8587 7.5902 39.6728 7.12546 39.301 6.76694C38.9292 6.40842 38.4379 6.22252 37.8138 6.22252H33.5248V9.99361H37.8005ZM38.1458 16.2345C38.7831 16.2345 39.301 16.0619 39.6993 15.7034C40.0977 15.3449 40.2969 14.8934 40.2969 14.349C40.2969 13.9772 40.2039 13.6319 40.018 13.3398C39.8321 13.0477 39.5798 12.8087 39.2479 12.636C38.9292 12.4634 38.5574 12.3705 38.1325 12.3705H33.5381V16.2212H38.1458V16.2345Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M49.2392 18.2385L44.127 7.3236H46.7295L50.567 15.4899L54.0062 7.3236H57.6445V5.09281L60.2073 4.33594V7.3236H63.0887V9.75357H60.2073V15.304C60.2073 15.7023 60.3135 16.021 60.5259 16.2202C60.7384 16.4327 61.0438 16.5655 61.4422 16.6318C61.8405 16.6982 62.3982 16.7115 63.0887 16.6584V18.9556C61.7741 19.1016 60.7251 19.0618 59.9417 18.8626C59.1582 18.6502 58.574 18.2518 58.2022 17.6676C57.8304 17.0833 57.6445 16.2866 57.6445 15.2907V9.75357H55.5863L49.4782 24.0014H46.7959L49.2392 18.2385Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M70.2461 19.1147C69.1572 19.1147 68.1746 18.8491 67.2849 18.318C66.3953 17.7869 65.6782 17.0565 65.1604 16.1138C64.6425 15.1843 64.377 14.1485 64.377 13.0066C64.377 11.8912 64.6425 10.882 65.1737 9.97908C65.7048 9.06286 66.4218 8.34582 67.3248 7.82796C68.2277 7.29682 69.2236 7.03125 70.2992 7.03125C71.6536 7.03125 72.7822 7.33666 73.6719 7.93419C74.5616 8.53172 75.2122 9.36827 75.584 10.4438C75.9691 11.5194 76.0753 12.7676 75.916 14.1751L67.0061 14.1884C67.1389 14.7062 67.3779 15.1577 67.7364 15.5295C68.0949 15.9013 68.5066 16.1802 68.958 16.366C69.4095 16.5519 69.8477 16.6316 70.2461 16.6316C70.6975 16.6316 71.1092 16.5918 71.5075 16.4988C71.8926 16.4059 72.2378 16.2731 72.5432 16.0739C72.8486 15.8747 73.1142 15.649 73.3665 15.3967L73.4727 15.2639L75.5043 16.6051C74.9998 17.4416 74.296 18.0657 73.4063 18.4773C72.5167 18.9022 71.4677 19.1147 70.2461 19.1147ZM73.486 11.9576C73.3665 11.4663 73.1673 11.0281 72.8619 10.6563C72.5565 10.2845 72.1847 9.99236 71.7332 9.79318C71.2818 9.594 70.8037 9.48778 70.2992 9.48778C69.8211 9.48778 69.3564 9.594 68.8916 9.79318C68.4269 9.99236 68.0285 10.2845 67.6833 10.6563C67.3381 11.0281 67.1256 11.4663 67.0459 11.9576H73.486Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M78 3.64648H84.3206C86.0733 3.64648 87.4278 4.0714 88.3838 4.92122C89.3399 5.77105 89.8179 6.93956 89.8179 8.42675C89.8179 9.39608 89.6054 10.2459 89.1805 10.9762C88.7556 11.7065 88.1315 12.2642 87.3215 12.6493C86.5115 13.0344 85.5156 13.2336 84.3471 13.2336H80.7354V18.7973H78V3.64648ZM84.3737 10.7505C84.9314 10.7505 85.4227 10.6575 85.8078 10.4849C86.2061 10.3123 86.5115 10.0467 86.724 9.70149C86.9364 9.35625 87.0427 8.93133 87.0427 8.42675C87.0427 7.6566 86.8169 7.08562 86.3655 6.71382C85.914 6.34202 85.2501 6.15612 84.387 6.15612H80.7487V10.7505H84.3737Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M92.168 3.36719H94.8104V18.8101H92.168V3.36719Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M101.982 19.1155C101.158 19.1155 100.415 18.9164 99.764 18.5313C99.1134 18.1462 98.5955 17.6018 98.2237 16.9113C97.8519 16.2208 97.666 15.4507 97.666 14.6008V7.32422H100.282V13.6979C100.282 14.2822 100.375 14.7735 100.574 15.1984C100.773 15.6233 101.052 15.9553 101.424 16.1943C101.796 16.4333 102.247 16.5528 102.765 16.5528C103.256 16.5528 103.708 16.4333 104.106 16.181C104.504 15.942 104.836 15.5835 105.075 15.1187C105.314 14.654 105.434 14.1228 105.434 13.512V7.32422H108.076V18.8101H105.527V17.3628C105.155 17.947 104.651 18.3719 104.04 18.6774C103.442 18.9562 102.752 19.1155 101.982 19.1155Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M115.287 19.1163C114.424 19.1163 113.535 18.9304 112.645 18.5586C111.755 18.1868 111.012 17.6424 110.414 16.9386L112.1 15.5045C112.525 15.8763 112.95 16.1817 113.375 16.4075C113.813 16.6332 114.358 16.766 115.048 16.8058C115.752 16.8457 116.35 16.766 116.828 16.5535C117.306 16.3411 117.558 16.0357 117.584 15.6107C117.598 15.3186 117.518 15.0929 117.345 14.9335C117.173 14.7742 116.907 14.6281 116.535 14.5219C116.164 14.4157 115.593 14.2962 114.809 14.1634L114.265 14.0572C113.123 13.8713 112.246 13.5127 111.622 12.9949C110.998 12.477 110.693 11.7334 110.693 10.7906C110.693 10.0072 110.905 9.34329 111.317 8.77231C111.742 8.21461 112.286 7.7897 112.99 7.51085C113.681 7.232 114.451 7.08594 115.314 7.08594C116.19 7.08594 117.053 7.24528 117.863 7.56396C118.687 7.88265 119.364 8.40051 119.882 9.10427L118.209 10.5118C117.903 10.1267 117.505 9.83459 117 9.63541C116.496 9.43624 115.951 9.34329 115.354 9.34329C114.969 9.34329 114.597 9.38312 114.252 9.47607C113.906 9.56902 113.614 9.70181 113.388 9.90098C113.163 10.1002 113.043 10.3392 113.043 10.6446C113.043 10.9102 113.123 11.1093 113.269 11.2554C113.415 11.4015 113.694 11.5342 114.079 11.6405C114.464 11.7467 115.128 11.8928 116.044 12.0654H116.084C117.226 12.2778 118.169 12.6762 118.899 13.2339C119.629 13.7916 120.001 14.5617 120.001 15.5045C120.001 16.2348 119.775 16.8855 119.324 17.4299C118.872 17.9743 118.288 18.3992 117.558 18.6914C116.841 18.9702 116.084 19.1163 115.287 19.1163Z"
+-        fill="currentColor"
+-      />
+-      <path
+-        d="M14.7392 9.80759C14.5931 9.92709 14.3806 9.83414 14.3806 9.63497V8.58596V2.23883C14.3806 2.05293 14.1549 1.9467 14.0221 2.06621L5.17862 9.56857C5.03256 9.68808 4.8201 9.59513 4.8201 9.39595V4.27044C4.8201 4.12438 4.70059 4.00487 4.55453 4.00487H0.26557C0.119507 4.00487 0 4.12438 0 4.27044V20.3242C0 20.5101 0.225735 20.6163 0.35852 20.4968L9.18873 12.9944C9.33479 12.8749 9.54725 12.9679 9.54725 13.1671V20.5765C9.54725 20.7624 9.77299 20.8686 9.90577 20.7491L18.736 13.2467C18.882 13.1272 19.0945 13.2202 19.0945 13.4193V18.5449C19.0945 18.6909 19.214 18.8104 19.3601 18.8104H23.649C23.7951 18.8104 23.9146 18.6909 23.9146 18.5449V2.47784C23.9146 2.29194 23.6889 2.18572 23.5561 2.30522L14.7392 9.80759Z"
+-        fill="currentColor"
+-      />
+-    </svg>
+-  );
+-}
+diff --git a/frontend/src/components/landing/mobile-nav.tsx b/frontend/src/components/landing/mobile-nav.tsx
+index 39243c5..1b0da02 100644
+--- a/frontend/src/components/landing/mobile-nav.tsx
++++ b/frontend/src/components/landing/mobile-nav.tsx
+@@ -14,0 +15 @@ import {
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -32 +33 @@ export function MobileNav({ links }: { links: MobileNavLink[] }) {
+-          <SheetTitle className="font-serif text-xl">DeerFlow</SheetTitle>
++          <SheetTitle className="font-serif text-xl">{PRODUCT_NAME}</SheetTitle>
+diff --git a/frontend/src/components/landing/progressive-skills-animation.tsx b/frontend/src/components/landing/progressive-skills-animation.tsx
+index c7e4405..e7b699f 100644
+--- a/frontend/src/components/landing/progressive-skills-animation.tsx
++++ b/frontend/src/components/landing/progressive-skills-animation.tsx
+@@ -17,0 +18 @@ import { Tooltip } from "@/components/workspace/tooltip";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -464 +465,3 @@ export default function ProgressiveSkillsAnimation() {
+-              <span className="text-sm text-zinc-400">DeerFlow Agent</span>
++              <span className="text-sm text-zinc-400">
++                {PRODUCT_NAME} Agent
++              </span>
+@@ -694 +697 @@ export default function ProgressiveSkillsAnimation() {
+-              Ask DeerFlow anything...
++              Ask {PRODUCT_NAME} anything...
+diff --git a/frontend/src/components/landing/sections/case-study-section.tsx b/frontend/src/components/landing/sections/case-study-section.tsx
+index 385d9d1..1bc8394 100644
+--- a/frontend/src/components/landing/sections/case-study-section.tsx
++++ b/frontend/src/components/landing/sections/case-study-section.tsx
+@@ -53 +53 @@ export function CaseStudySection({ className }: { className?: string }) {
+-      subtitle="See how DeerFlow is used in the wild"
++      subtitle="Explore examples from the upstream DeerFlow project"
+diff --git a/frontend/src/components/landing/sections/community-section.tsx b/frontend/src/components/landing/sections/community-section.tsx
+index 0582d50..102b395 100644
+--- a/frontend/src/components/landing/sections/community-section.tsx
++++ b/frontend/src/components/landing/sections/community-section.tsx
+@@ -7,0 +8 @@ import { Button } from "@/components/ui/button";
++import { PRODUCT_LINKS, PRODUCT_NAME } from "@/core/branding";
+@@ -19 +20 @@ export function CommunitySection() {
+-      subtitle="Contribute brilliant ideas to shape the future of DeerFlow. Collaborate, innovate, and make impacts."
++      subtitle={`Contribute ideas to shape the future of ${PRODUCT_NAME}.`}
+@@ -24 +25 @@ export function CommunitySection() {
+-            href="https://github.com/bytedance/deer-flow"
++            href={PRODUCT_LINKS.repository}
+diff --git a/frontend/src/components/landing/sections/sandbox-section.tsx b/frontend/src/components/landing/sections/sandbox-section.tsx
+index 1ced21d..fdca522 100644
+--- a/frontend/src/components/landing/sections/sandbox-section.tsx
++++ b/frontend/src/components/landing/sections/sandbox-section.tsx
+@@ -7,0 +8 @@ import {
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -18,3 +19,3 @@ export function SandboxSection({ className }: { className?: string }) {
+-          We give DeerFlow a &quot;computer&quot;, which can execute commands,
+-          manage files, and run long tasks — all in a secure Docker-based
+-          sandbox
++          We give {PRODUCT_NAME} a &quot;computer&quot;, which can execute
++          commands, manage files, and run long tasks — all in a secure
++          Docker-based sandbox
+diff --git a/frontend/src/components/landing/sections/skills-section.tsx b/frontend/src/components/landing/sections/skills-section.tsx
+index 8c9cc43..3258e44 100644
+--- a/frontend/src/components/landing/sections/skills-section.tsx
++++ b/frontend/src/components/landing/sections/skills-section.tsx
+@@ -5,0 +6 @@ import { useRef } from "react";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -29 +30 @@ export function SkillsSection({ className }: { className?: string }) {
+-          Extend DeerFlow with your own skill files, or use our built-in
++          Extend {PRODUCT_NAME} with your own skill files, or use our built-in
+diff --git a/frontend/src/components/landing/sections/whats-new-section.tsx b/frontend/src/components/landing/sections/whats-new-section.tsx
+index c347bae..1f1386b 100644
+--- a/frontend/src/components/landing/sections/whats-new-section.tsx
++++ b/frontend/src/components/landing/sections/whats-new-section.tsx
+@@ -6,0 +7 @@ import { type BentoCardProps } from "@/components/ui/magic-bento";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -56,3 +57,3 @@ const features: BentoCardProps[] = [
+-    label: "Free",
+-    title: "Open Source",
+-    description: "MIT License, self-hosted, full control",
++    label: "Self-hosted",
++    title: "Deployment",
++    description: "Run with your own Haifa Agent backend",
+@@ -71,2 +72,2 @@ export function WhatsNewSection({ className }: { className?: string }) {
+-      title="What's New in DeerFlow 2.0"
+-      subtitle="DeerFlow is now evolving from a Deep Research agent into a full-stack Super Agent"
++      title={`Explore ${PRODUCT_NAME}`}
++      subtitle="An agent workspace powered by Haifa Agent"
+diff --git a/frontend/src/components/workspace/recent-chat-list.tsx b/frontend/src/components/workspace/recent-chat-list.tsx
+index 46132e6..44db7f0 100644
+--- a/frontend/src/components/workspace/recent-chat-list.tsx
++++ b/frontend/src/components/workspace/recent-chat-list.tsx
+@@ -173,7 +173 @@ export function ThreadSidebarItem({
+-    // Always use Vercel URL for sharing so others can access
+-    const VERCEL_URL = "https://deer-flow-v2.vercel.app";
+-    const isLocalhost =
+-      window.location.hostname === "localhost" ||
+-      window.location.hostname === "127.0.0.1";
+-    // On localhost: use Vercel URL; On production: use current origin
+-    const baseUrl = isLocalhost ? VERCEL_URL : window.location.origin;
++    const baseUrl = window.location.origin;
+diff --git a/frontend/src/components/workspace/settings/about-content.ts b/frontend/src/components/workspace/settings/about-content.ts
+index 247a959..3848f28 100644
+--- a/frontend/src/components/workspace/settings/about-content.ts
++++ b/frontend/src/components/workspace/settings/about-content.ts
+@@ -1,5 +1,2 @@
+-/**
+- * About DeerFlow markdown content. Inlined to avoid raw-loader dependency
+- * (Turbopack cannot resolve raw-loader for .md imports).
+- */
+-import { APP_VERSION } from "@/version";
++/** Product description with explicit attribution for the frozen frontend. */
++import { PRODUCT_LINKS, PRODUCT_NAME } from "@/core/branding";
+@@ -7 +4,2 @@ import { APP_VERSION } from "@/version";
+-export const aboutMarkdown = `# 🦌 [About DeerFlow ${APP_VERSION}](https://github.com/bytedance/deer-flow)
++export const aboutMarkdown = {
++  "zh-CN": `# ${PRODUCT_NAME}
+@@ -9 +7 @@ export const aboutMarkdown = `# 🦌 [About DeerFlow ${APP_VERSION}](https://git
+-> **From Open Source, Back to Open Source**
++${PRODUCT_NAME} 是基于 **Haifa Agent** 的智能体工作空间，提供对话、工具与技能、文件产出物及业务集成。
+@@ -11 +9 @@ export const aboutMarkdown = `# 🦌 [About DeerFlow ${APP_VERSION}](https://git
+-DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is an open-source **super agent harness** that orchestrates **sub-agents**, **memory**, and **sandboxes** to do almost anything — powered by **extensible skills**.
++智能体运行由 Haifa Agent 提供；前端复用固定版本的 DeerFlow，并通过 Haifa 后端兼容其协议。
+@@ -13 +11 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+----
++## 项目与支持
+@@ -15 +13,2 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+-## 🚀 Core Features
++- [项目仓库](${PRODUCT_LINKS.repository})
++- [问题反馈与支持](${PRODUCT_LINKS.issues})
+@@ -17,5 +16 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+-* **Skills & Tools**: With built-in and extensible skills and tools, DeerFlow can do almost anything.
+-* **Sub-Agents**: Sub-Agents help the main agent to do the tasks that are too complex to be done by the main agent.
+-* **Sandbox & File System**: Safely execute code and manipulate files in the sandbox.
+-* **Context Engineering**: Isolated sub-agent context, summarization to keep the context window sharp.
+-* **Long-Term Memory**: Keep recording the user's profile, top of mind, and conversation history.
++## 第三方来源与致谢
+@@ -23 +18,2 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+----
++本产品前端基于 [DeerFlow](https://github.com/bytedance/deer-flow) 的固定提交 \`e545c28ac301e6f9feae247c513d8ea8f83df294\`。
++感谢 DeerFlow 作者与贡献者，以及 Next.js、React、Shadcn 和其他开源依赖的维护者。
+@@ -25 +21,4 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+-## 🌟 GitHub Repository
++DeerFlow 前端采用 MIT 许可证；原始版权、许可文本与补丁来源记录保留在仓库的 \`third-party/deerflow/\` 中。
++内置文档和演示记录中的 DeerFlow 指上游项目，其配置说明不代表本产品的部署方式。
++`,
++  "en-US": `# ${PRODUCT_NAME}
+@@ -27 +26 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+-![Star History Chart](https://api.star-history.com/svg?repos=bytedance/deer-flow&type=Date)
++${PRODUCT_NAME} is an agent workspace powered by **Haifa Agent**, with conversations, tools, skills, artifacts, and business integrations.
+@@ -29 +28 @@ DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a
+-Explore DeerFlow on GitHub: [github.com/bytedance/deer-flow](https://github.com/bytedance/deer-flow)
++Haifa Agent provides the agent runtime. The frontend reuses a pinned version of DeerFlow with a compatible Haifa backend.
+@@ -31 +30 @@ Explore DeerFlow on GitHub: [github.com/bytedance/deer-flow](https://github.com/
+-## 🌐 Official Website
++## Project and support
+@@ -33 +32,2 @@ Explore DeerFlow on GitHub: [github.com/bytedance/deer-flow](https://github.com/
+-Visit the official website of DeerFlow: [deerflow.tech](https://deerflow.tech/)
++- [Project repository](${PRODUCT_LINKS.repository})
++- [Issues and support](${PRODUCT_LINKS.issues})
+@@ -35 +35 @@ Visit the official website of DeerFlow: [deerflow.tech](https://deerflow.tech/)
+-## 📧 Support
++## Third-party attribution
+@@ -37 +37,2 @@ Visit the official website of DeerFlow: [deerflow.tech](https://deerflow.tech/)
+-If you have any questions or need help, please contact us at [support@deerflow.tech](mailto:support@deerflow.tech).
++The frontend is based on [DeerFlow](https://github.com/bytedance/deer-flow) at commit \`e545c28ac301e6f9feae247c513d8ea8f83df294\`.
++Thanks to the DeerFlow authors and contributors and the maintainers of Next.js, React, Shadcn, and the other open-source dependencies.
+@@ -39,31 +40,4 @@ If you have any questions or need help, please contact us at [support@deerflow.t
+----
+-
+-## 📜 License
+-
+-DeerFlow is proudly open source and distributed under the **MIT License**.
+-
+----
+-
+-## 🙌 Acknowledgments
+-
+-We extend our heartfelt gratitude to the open source projects and contributors who have made DeerFlow a reality. We truly stand on the shoulders of giants.
+-
+-### Core Frameworks
+-- **[LangChain](https://github.com/langchain-ai/langchain)**: A phenomenal framework that powers our LLM interactions and chains.
+-- **[LangGraph](https://github.com/langchain-ai/langgraph)**: Enabling sophisticated multi-agent orchestration.
+-- **[Next.js](https://nextjs.org/)**: A cutting-edge framework for building web applications.
+-
+-### UI Libraries
+-- **[Shadcn](https://ui.shadcn.com/)**: Minimalistic components that power our UI.
+-- **[SToneX](https://github.com/stonexer)**: For his invaluable contribution to token-by-token visual effects.
+-
+-These outstanding projects form the backbone of DeerFlow and exemplify the transformative power of open source collaboration.
+-
+-### Special Thanks
+-Finally, we want to express our heartfelt gratitude to the core authors of DeerFlow 1.0 and 2.0:
+-
+-- **[Daniel Walnut](https://github.com/hetaoBackend/)**
+-- **[Henry Li](https://github.com/magiccube/)**
+-
+-Without their vision, passion and dedication, \`DeerFlow\` would not be what it is today.
+-`;
++The DeerFlow frontend is MIT licensed. Original copyright, license text, and patch provenance are retained under \`third-party/deerflow/\` in the repository.
++DeerFlow references in bundled documentation and demo records describe the upstream project; its deployment instructions do not describe this product.
++`,
++};
+diff --git a/frontend/src/components/workspace/settings/about-settings-page.tsx b/frontend/src/components/workspace/settings/about-settings-page.tsx
+index 70b2884..2808d68 100644
+--- a/frontend/src/components/workspace/settings/about-settings-page.tsx
++++ b/frontend/src/components/workspace/settings/about-settings-page.tsx
+@@ -2,0 +3 @@
++import { useI18n } from "@/core/i18n/hooks";
+@@ -8 +9,2 @@ export function AboutSettingsPage() {
+-  return <SafeStreamdown>{aboutMarkdown}</SafeStreamdown>;
++  const { locale } = useI18n();
++  return <SafeStreamdown>{aboutMarkdown[locale]}</SafeStreamdown>;
+diff --git a/frontend/src/components/workspace/settings/about.md b/frontend/src/components/workspace/settings/about.md
+index 5ab97cb..00b59ec 100644
+--- a/frontend/src/components/workspace/settings/about.md
++++ b/frontend/src/components/workspace/settings/about.md
+@@ -1 +1 @@
+-# 🦌 [About DeerFlow 2.0](https://github.com/bytedance/deer-flow)
++# Haifa Agent Super Harness
+@@ -3 +3,2 @@
+-> **From Open Source, Back to Open Source**
++An agent workspace powered by Haifa Agent, with conversations, tools, skills,
++artifacts, and business integrations.
+@@ -5,3 +6,2 @@
+-**DeerFlow** (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is a community-driven SuperAgent harness that researches, codes, and creates.
+-With the help of sandboxes, memories, tools and skills, it handles
+-different levels of tasks that could take minutes to hours.
++- [Project repository](https://github.com/haifa-agent/haifa-agent-super-harness)
++- [Issues and support](https://github.com/haifa-agent/haifa-agent-super-harness/issues)
+@@ -9 +9 @@ different levels of tasks that could take minutes to hours.
+----
++## Third-party attribution
+@@ -11,45 +11,5 @@ different levels of tasks that could take minutes to hours.
+-## 🌟 GitHub Repository
+-
+-Explore DeerFlow on GitHub: [github.com/bytedance/deer-flow](https://github.com/bytedance/deer-flow)
+-
+-## 🌐 Official Website
+-
+-Visit the official website of DeerFlow: [deerflow.tech](https://deerflow.tech/)
+-
+-## 📧 Support
+-
+-If you have any questions or need help, please contact us at [support@deerflow.tech](mailto:support@deerflow.tech).
+-
+----
+-
+-## 📜 License
+-
+-DeerFlow is proudly open source and distributed under the **MIT License**.
+-
+----
+-
+-## 🙌 Acknowledgments
+-
+-We extend our heartfelt gratitude to the open source projects and contributors who have made DeerFlow a reality. We truly stand on the shoulders of giants.
+-
+-### Core Frameworks
+-
+-- **[LangChain](https://github.com/langchain-ai/langchain)**: A phenomenal framework that powers our LLM interactions and chains.
+-- **[LangGraph](https://github.com/langchain-ai/langgraph)**: Enabling sophisticated multi-agent orchestration.
+-- **[Next.js](https://nextjs.org/)**: A cutting-edge framework for building web applications.
+-
+-### UI Libraries
+-
+-- **[Shadcn](https://ui.shadcn.com/)**: Minimalistic components that power our UI.
+-- **[SToneX](https://github.com/stonexer)**: For his invaluable contribution to token-by-token visual effects.
+-
+-These outstanding projects form the backbone of DeerFlow and exemplify the transformative power of open source collaboration.
+-
+-### Special Thanks
+-
+-Finally, we want to express our heartfelt gratitude to the core authors of DeerFlow 1.0 and 2.0:
+-
+-- **[Daniel Walnut](https://github.com/hetaoBackend/)**
+-- **[Henry Li](https://github.com/magiccube/)**
+-
+-Without their vision, passion and dedication, `DeerFlow` would not be what it is today.
++The frontend reuses [DeerFlow](https://github.com/bytedance/deer-flow) at commit
++`e545c28ac301e6f9feae247c513d8ea8f83df294` with a compatible Haifa backend.
++Original DeerFlow copyright, MIT license text, and patch provenance are retained
++under `third-party/deerflow/` in the repository. Bundled reference documents and
++demo records describe the upstream project.
+diff --git a/frontend/src/components/workspace/settings/memory-settings-page.tsx b/frontend/src/components/workspace/settings/memory-settings-page.tsx
+index 3fd9198..45ed6d8 100644
+--- a/frontend/src/components/workspace/settings/memory-settings-page.tsx
++++ b/frontend/src/components/workspace/settings/memory-settings-page.tsx
+@@ -287 +287,5 @@ export function MemorySettingsPage() {
+-function AccountMemorySettings({ checkingSession }: { checkingSession: boolean }) {
++function AccountMemorySettings({
++  checkingSession,
++}: {
++  checkingSession: boolean;
++}) {
+@@ -291 +295,3 @@ function AccountMemorySettings({ checkingSession }: { checkingSession: boolean }
+-    return () => { active.current = false; };
++    return () => {
++      active.current = false;
++    };
+@@ -409 +415 @@ function AccountMemorySettings({ checkingSession }: { checkingSession: boolean }
+-      const fileName = `deerflow-memory-${(exportedMemory.lastUpdated || new Date().toISOString()).replace(/[:.]/g, "-")}.json`;
++      const fileName = `haifa-agent-super-harness-memory-${(exportedMemory.lastUpdated || new Date().toISOString()).replace(/[:.]/g, "-")}.json`;
+diff --git a/frontend/src/components/workspace/workspace-container.tsx b/frontend/src/components/workspace/workspace-container.tsx
+index b15483b..8a517a4 100644
+--- a/frontend/src/components/workspace/workspace-container.tsx
++++ b/frontend/src/components/workspace/workspace-container.tsx
+@@ -15,0 +16 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
++import { PRODUCT_LINKS } from "@/core/branding";
+@@ -105 +106 @@ export function WorkspaceHeader({
+-            href="https://github.com/bytedance/deer-flow"
++            href={PRODUCT_LINKS.repository}
+diff --git a/frontend/src/components/workspace/workspace-header.tsx b/frontend/src/components/workspace/workspace-header.tsx
+index db68c34..ca6ff81 100644
+--- a/frontend/src/components/workspace/workspace-header.tsx
++++ b/frontend/src/components/workspace/workspace-header.tsx
+@@ -13,0 +14 @@ import {
++import { PRODUCT_INITIALS, PRODUCT_NAME } from "@/core/branding";
+@@ -32,2 +33,6 @@ export function WorkspaceHeader({ className }: { className?: string }) {
+-            <div className="text-primary block pt-1 font-serif group-hover/workspace-header:hidden">
+-              DF
++            <div
++              title={PRODUCT_NAME}
++              aria-label={PRODUCT_NAME}
++              className="text-primary block pt-1 font-serif group-hover/workspace-header:hidden"
++            >
++              {PRODUCT_INITIALS}
+@@ -38 +43 @@ export function WorkspaceHeader({ className }: { className?: string }) {
+-          <div className="flex items-center justify-between gap-2">
++          <div className="flex min-w-0 items-center justify-between gap-2">
+@@ -40,2 +45,5 @@ export function WorkspaceHeader({ className }: { className?: string }) {
+-              <Link href="/" className="text-primary ml-2 font-serif">
+-                DeerFlow
++              <Link
++                href="/"
++                className="text-primary ml-2 min-w-0 font-serif text-sm leading-tight"
++              >
++                {PRODUCT_NAME}
+@@ -44,2 +52,2 @@ export function WorkspaceHeader({ className }: { className?: string }) {
+-              <div className="text-primary ml-2 cursor-default font-serif">
+-                DeerFlow
++              <div className="text-primary ml-2 min-w-0 cursor-default font-serif text-sm leading-tight">
++                {PRODUCT_NAME}
+@@ -48 +56 @@ export function WorkspaceHeader({ className }: { className?: string }) {
+-            <SidebarTrigger />
++            <SidebarTrigger className="shrink-0" />
+diff --git a/frontend/src/components/workspace/workspace-nav-menu.tsx b/frontend/src/components/workspace/workspace-nav-menu.tsx
+index 98cd235..14b6347 100644
+--- a/frontend/src/components/workspace/workspace-nav-menu.tsx
++++ b/frontend/src/components/workspace/workspace-nav-menu.tsx
+@@ -27,0 +28 @@ import {
++import { PRODUCT_LINKS } from "@/core/branding";
+@@ -93 +94 @@ export function WorkspaceNavMenu() {
+-                    href="https://deerflow.tech/"
++                    href={PRODUCT_LINKS.home}
+@@ -103 +104 @@ export function WorkspaceNavMenu() {
+-                    href="https://github.com/bytedance/deer-flow"
++                    href={PRODUCT_LINKS.repository}
+@@ -114 +115 @@ export function WorkspaceNavMenu() {
+-                    href="https://github.com/bytedance/deer-flow/issues"
++                    href={PRODUCT_LINKS.issues}
+@@ -123 +124,5 @@ export function WorkspaceNavMenu() {
+-                  <a href="mailto:support@deerflow.tech">
++                  <a
++                    href={PRODUCT_LINKS.support}
++                    target="_blank"
++                    rel="noopener noreferrer"
++                  >
+diff --git a/frontend/src/core/agents/api.ts b/frontend/src/core/agents/api.ts
+index c0932de..22ac112 100644
+--- a/frontend/src/core/agents/api.ts
++++ b/frontend/src/core/agents/api.ts
+@@ -1,0 +2 @@ import { fetch } from "@/core/api/fetcher";
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -101 +102 @@ export async function checkAgentName(
+-      "Could not reach the DeerFlow backend.",
++      `Could not reach the ${PRODUCT_NAME} backend.`,
+@@ -113 +114 @@ export async function checkAgentName(
+-        "Could not reach the DeerFlow backend.",
++        `Could not reach the ${PRODUCT_NAME} backend.`,
+diff --git a/frontend/src/core/artifacts/viewer.ts b/frontend/src/core/artifacts/viewer.ts
+index 6fdd548..aa27af5 100644
+--- a/frontend/src/core/artifacts/viewer.ts
++++ b/frontend/src/core/artifacts/viewer.ts
+@@ -0,0 +1 @@
++import { PRODUCT_NAME } from "@/core/branding";
+@@ -119 +120 @@ export function artifactViewerTitle(filepath: string | undefined) {
+-  return filepath ? `${getFileName(filepath)} - DeerFlow` : "DeerFlow";
++  return filepath ? `${getFileName(filepath)} - ${PRODUCT_NAME}` : PRODUCT_NAME;
+diff --git a/frontend/src/core/branding.ts b/frontend/src/core/branding.ts
+new file mode 100644
+index 0000000..049b08f
+--- /dev/null
++++ b/frontend/src/core/branding.ts
+@@ -0,0 +1,14 @@
++/** Product presentation only. Protocol names and persisted keys stay compatible. */
++export const PRODUCT_NAME = "Haifa Agent Super Harness";
++export const PRODUCT_INITIALS = "HA";
++export const PRODUCT_DESCRIPTION =
++  "An agent workspace powered by Haifa Agent, with conversations, tools, skills, and artifacts.";
++
++const REPOSITORY = "haifa-agent/haifa-agent-super-harness";
++export const PRODUCT_LINKS = {
++  home: `https://github.com/${REPOSITORY}`,
++  repository: `https://github.com/${REPOSITORY}`,
++  issues: `https://github.com/${REPOSITORY}/issues`,
++  support: `https://github.com/${REPOSITORY}/issues/new`,
++  repositoryApi: `https://api.github.com/repos/${REPOSITORY}`,
++} as const;
+diff --git a/frontend/src/core/i18n/locales/en-US.ts b/frontend/src/core/i18n/locales/en-US.ts
+index a4ff11d..5bfc6bb 100644
+--- a/frontend/src/core/i18n/locales/en-US.ts
++++ b/frontend/src/core/i18n/locales/en-US.ts
+@@ -11,0 +12,2 @@ import {
++import { PRODUCT_NAME } from "@/core/branding";
++
+@@ -63 +65 @@ export const enUS: Translations = {
+-      nativeHint: "Supported by DeerFlow · requires deployment configuration",
++      nativeHint: `Supported by ${PRODUCT_NAME} · requires deployment configuration`,
+@@ -71 +73 @@ export const enUS: Translations = {
+-    description: "Add tools and skills that help DeerFlow work your way.",
++    description: `Add tools and skills that help ${PRODUCT_NAME} work your way.`,
+@@ -180,2 +182 @@ export const enUS: Translations = {
+-    description:
+-      "Welcome to 🦌 DeerFlow, an open source super agent. With built-in and custom skills, DeerFlow helps you search on the web, analyze data, and generate artifacts like slides, web pages and do almost anything.",
++    description: `Welcome to ${PRODUCT_NAME}, an agent workspace powered by Haifa Agent. With built-in and custom skills, ${PRODUCT_NAME} helps you search on the web, analyze data, and generate artifacts like slides, web pages and do almost anything.`,
+@@ -184,2 +185 @@ export const enUS: Translations = {
+-    createYourOwnSkillDescription:
+-      "Create your own skill to release the power of DeerFlow. With customized skills,\nDeerFlow can help you search on the web, analyze data, and generate\n artifacts like slides, web pages and do almost anything.",
++    createYourOwnSkillDescription: `Create your own skill to release the power of ${PRODUCT_NAME}. With customized skills,\n${PRODUCT_NAME} can help you search on the web, analyze data, and generate\n artifacts like slides, web pages and do almost anything.`,
+@@ -308 +308 @@ export const enUS: Translations = {
+-    disclaimer: "DeerFlow is AI and can make mistakes",
++    disclaimer: `${PRODUCT_NAME} is AI and can make mistakes`,
+@@ -329,2 +329 @@ export const enUS: Translations = {
+-    voiceInputStart:
+-      "Dictate with voice. DeerFlow receives only transcribed text; audio is handled by your browser or system speech service.",
++    voiceInputStart: `Dictate with voice. ${PRODUCT_NAME} receives only transcribed text; audio is handled by your browser or system speech service.`,
+@@ -641 +640 @@ export const enUS: Translations = {
+-      `Cancellation attempt ${attempt} failed; DeerFlow will keep retrying.`,
++      `Cancellation attempt ${attempt} failed; ${PRODUCT_NAME} will keep retrying.`,
+@@ -643 +642 @@ export const enUS: Translations = {
+-      `Chat notification attempt ${attempt} failed; DeerFlow will retry with backoff.`,
++      `Chat notification attempt ${attempt} failed; ${PRODUCT_NAME} will retry with backoff.`,
+@@ -646 +645 @@ export const enUS: Translations = {
+-    trackingDegraded: "Status checks are delayed; DeerFlow is still retrying.",
++    trackingDegraded: `Status checks are delayed; ${PRODUCT_NAME} is still retrying.`,
+@@ -756,2 +755 @@ export const enUS: Translations = {
+-      reuseNoticeDescription:
+-        "If this thread has an active run at the scheduled time, DeerFlow queues this occurrence and starts it when the thread is available. It fails if the configured queue wait limit is exceeded.",
++      reuseNoticeDescription: `If this thread has an active run at the scheduled time, ${PRODUCT_NAME} queues this occurrence and starts it when the thread is available. It fails if the configured queue wait limit is exceeded.`,
+@@ -907,2 +905 @@ export const enUS: Translations = {
+-    saveRequested:
+-      "Save requested. DeerFlow is generating and saving an initial version now.",
++    saveRequested: `Save requested. ${PRODUCT_NAME} is generating and saving an initial version now.`,
+@@ -913,2 +910 @@ export const enUS: Translations = {
+-    agentCreatedPendingRefresh:
+-      "The agent was created, but DeerFlow could not load it yet. Please refresh this page in a moment.",
++    agentCreatedPendingRefresh: `The agent was created, but ${PRODUCT_NAME} could not load it yet. Please refresh this page in a moment.`,
+@@ -957,2 +953,2 @@ export const enUS: Translations = {
+-    officialWebsite: "DeerFlow's official website",
+-    githubTooltip: "DeerFlow on GitHub",
++    officialWebsite: `${PRODUCT_NAME} project home`,
++    githubTooltip: `${PRODUCT_NAME} on GitHub`,
+@@ -960 +956 @@ export const enUS: Translations = {
+-    visitGithub: "DeerFlow on GitHub",
++    visitGithub: `${PRODUCT_NAME} on GitHub`,
+@@ -963 +959 @@ export const enUS: Translations = {
+-    about: "About DeerFlow",
++    about: `About ${PRODUCT_NAME}`,
+@@ -975 +971,2 @@ export const enUS: Translations = {
+-    runFailed: "This run failed. The messages above may belong to earlier runs.",
++    runFailed:
++      "This run failed. The messages above may belong to earlier runs.",
+@@ -1083,2 +1080 @@ export const enUS: Translations = {
+-      savedDescription:
+-        "DeerFlow has saved your token on the server and started the WeChat channel.",
++      savedDescription: `${PRODUCT_NAME} has saved your token on the server and started the WeChat channel.`,
+@@ -1086,2 +1082 @@ export const enUS: Translations = {
+-      bindDescription:
+-        "Send this command to the bot in WeChat to link it to your DeerFlow account.",
++      bindDescription: `Send this command to the bot in WeChat to link it to your ${PRODUCT_NAME} account.`,
+@@ -1104 +1099 @@ export const enUS: Translations = {
+-      description: "Connect WeChat to your DeerFlow workspace.",
++      description: `Connect WeChat to your ${PRODUCT_NAME} workspace.`,
+@@ -1131,2 +1126,2 @@ export const enUS: Translations = {
+-      buzz: "Buzz channels and direct messages through your DeerFlow agent.",
+-      telegram: "Telegram direct messages through your DeerFlow bot.",
++      buzz: `Buzz channels and direct messages through your ${PRODUCT_NAME} agent.`,
++      telegram: `Telegram direct messages through your ${PRODUCT_NAME} bot.`,
+@@ -1134,5 +1129,5 @@ export const enUS: Translations = {
+-      discord: "Discord server messages through your DeerFlow bot.",
+-      feishu: "Feishu and Lark messages through your DeerFlow app.",
+-      dingtalk: "DingTalk Stream Push messages through your DeerFlow bot.",
+-      wechat: "WeChat iLink messages through your DeerFlow bot.",
+-      wecom: "WeCom messages through your DeerFlow AI bot.",
++      discord: `Discord server messages through your ${PRODUCT_NAME} bot.`,
++      feishu: `Feishu and Lark messages through your ${PRODUCT_NAME} app.`,
++      dingtalk: `DingTalk Stream Push messages through your ${PRODUCT_NAME} bot.`,
++      wechat: `WeChat iLink messages through your ${PRODUCT_NAME} bot.`,
++      wecom: `WeCom messages through your ${PRODUCT_NAME} AI bot.`,
+@@ -1145 +1140 @@ export const enUS: Translations = {
+-    appName: "DeerFlow",
++    appName: `${PRODUCT_NAME}`,
+@@ -1181 +1176 @@ export const enUS: Translations = {
+-    skillInstallTooltip: "Install skill and make it available to DeerFlow",
++    skillInstallTooltip: `Install skill and make it available to ${PRODUCT_NAME}`,
+@@ -1216 +1211,2 @@ export const enUS: Translations = {
+-    sessionScope: "Eligible tool requests in this conversation will be approved automatically, including file and network access.",
++    sessionScope:
++      "Eligible tool requests in this conversation will be approved automatically, including file and network access.",
+@@ -1219 +1215,2 @@ export const enUS: Translations = {
+-    approvedForSession: "Allowed this operation and requested consent for this conversation.",
++    approvedForSession:
++      "Allowed this operation and requested consent for this conversation.",
+@@ -1314,2 +1311 @@ export const enUS: Translations = {
+-    keyboardShortcutsDescription:
+-      "Navigate DeerFlow faster with keyboard shortcuts.",
++    keyboardShortcutsDescription: `Navigate ${PRODUCT_NAME} faster with keyboard shortcuts.`,
+@@ -1323 +1319 @@ export const enUS: Translations = {
+-    description: "Adjust how DeerFlow looks and behaves for you.",
++    description: `Adjust how ${PRODUCT_NAME} looks and behaves for you.`,
+@@ -1378,2 +1374 @@ export const enUS: Translations = {
+-      description:
+-        "DeerFlow automatically learns from your conversations in the background. These memories help DeerFlow understand you better and deliver a more personalized experience.",
++      description: `${PRODUCT_NAME} automatically learns from your conversations in the background. These memories help ${PRODUCT_NAME} understand you better and deliver a more personalized experience.`,
+@@ -1550,2 +1545 @@ export const enUS: Translations = {
+-      description:
+-        "Connect IM accounts that can send messages to DeerFlow from outside the browser.",
++      description: `Connect IM accounts that can send messages to ${PRODUCT_NAME} from outside the browser.`,
+@@ -1609,2 +1603 @@ export const enUS: Translations = {
+-        changeAppDescription:
+-          "Point your DeerFlow account at a different Lark/Feishu app. This only affects your account; other users are not changed.",
++        changeAppDescription: `Point your ${PRODUCT_NAME} account at a different Lark/Feishu app. This only affects your account; other users are not changed.`,
+@@ -1623,2 +1616 @@ export const enUS: Translations = {
+-        authStarted:
+-          "Authorization page opened. DeerFlow will detect completion automatically.",
++        authStarted: `Authorization page opened. ${PRODUCT_NAME} will detect completion automatically.`,
+@@ -1626 +1618 @@ export const enUS: Translations = {
+-          'Authorization is not complete yet. Finish it in the browser; DeerFlow keeps checking automatically. You can click "I completed authorization" if the page does not update.',
++          'Authorization is not complete yet. Finish it in the browser; ${PRODUCT_NAME} keeps checking automatically. You can click "I completed authorization" if the page does not update.',
+@@ -1667,2 +1659 @@ export const enUS: Translations = {
+-        permissionDescription:
+-          "By default, DeerFlow only completes the base sign-in and does not request any business permissions. Select the domains you need here; connected users can re-authorize to add more (scopes accumulate).",
++        permissionDescription: `By default, ${PRODUCT_NAME} only completes the base sign-in and does not request any business permissions. Select the domains you need here; connected users can re-authorize to add more (scopes accumulate).`,
+@@ -1778,2 +1769 @@ export const enUS: Translations = {
+-        openAuthLinkDescription:
+-          "Open the link below to authorize. DeerFlow keeps checking automatically and will save the connection after approval.",
++        openAuthLinkDescription: `Open the link below to authorize. ${PRODUCT_NAME} keeps checking automatically and will save the connection after approval.`,
+@@ -1781,2 +1771 @@ export const enUS: Translations = {
+-        waitingAuthDescription:
+-          "Finish authorization in the browser page that just opened. DeerFlow will update this panel automatically; the button below is only a fallback.",
++        waitingAuthDescription: `Finish authorization in the browser page that just opened. ${PRODUCT_NAME} will update this panel automatically; the button below is only a fallback.`,
+@@ -1807,2 +1796 @@ export const enUS: Translations = {
+-        authNextDescription:
+-          "Click “Connect Lark”; DeerFlow checks the current status first and opens browser authorization only when disconnected or expired.",
++        authNextDescription: `Click “Connect Lark”; ${PRODUCT_NAME} checks the current status first and opens browser authorization only when disconnected or expired.`,
+@@ -1872,2 +1860 @@ export const enUS: Translations = {
+-      emptyDescription:
+-        "Put your agent skill folders under the `/skills/custom` folder under the root folder of DeerFlow.",
++      emptyDescription: `Put your agent skill folders under the \`/skills/custom\` folder under the root folder of ${PRODUCT_NAME}.`,
+@@ -1886,2 +1873 @@ export const enUS: Translations = {
+-      description:
+-        "DeerFlow only sends a completion notification when the window is not active. This is especially useful for long-running tasks so you can switch to other work and get notified when done.",
++      description: `${PRODUCT_NAME} only sends a completion notification when the window is not active. This is especially useful for long-running tasks so you can switch to other work and get notified when done.`,
+@@ -1892 +1878 @@ export const enUS: Translations = {
+-      testTitle: "DeerFlow",
++      testTitle: `${PRODUCT_NAME}`,
+@@ -1905,2 +1891 @@ export const enUS: Translations = {
+-      ssoPasswordMessage:
+-        "This account signs in with {provider}, so DeerFlow cannot manage or change its password here. Use your SSO provider's account settings instead.",
++      ssoPasswordMessage: `This account signs in with {provider}, so ${PRODUCT_NAME} cannot manage or change its password here. Use your SSO provider's account settings instead.`,
+@@ -1931,2 +1916 @@ export const enUS: Translations = {
+-    rememberMeDescription:
+-      "Keep this browser session when possible. DeerFlow stores only your email, never your password.",
++    rememberMeDescription: `Keep this browser session when possible. ${PRODUCT_NAME} stores only your email, never your password.`,
+@@ -1938,2 +1922 @@ export const enUS: Translations = {
+-    adminSetupRequiredDescription:
+-      "DeerFlow needs an administrator account before new regular accounts can be created.",
++    adminSetupRequiredDescription: `${PRODUCT_NAME} needs an administrator account before new regular accounts can be created.`,
+diff --git a/frontend/src/core/i18n/locales/zh-CN.ts b/frontend/src/core/i18n/locales/zh-CN.ts
+index ebaea24..deb1520 100644
+--- a/frontend/src/core/i18n/locales/zh-CN.ts
++++ b/frontend/src/core/i18n/locales/zh-CN.ts
+@@ -11,0 +12,2 @@ import {
++import { PRODUCT_NAME } from "@/core/branding";
++
+@@ -61 +63 @@ export const zhCN: Translations = {
+-      nativeHint: "DeerFlow 已支持 · 需按部署配置",
++      nativeHint: `${PRODUCT_NAME} 已支持 · 需按部署配置`,
+@@ -69 +71 @@ export const zhCN: Translations = {
+-    description: "为你的工作添加工具与技能，让 DeerFlow 更懂你的工作方式。",
++    description: `为你的工作添加工具与技能，让 ${PRODUCT_NAME} 更懂你的工作方式。`,
+@@ -174,2 +176 @@ export const zhCN: Translations = {
+-    description:
+-      "欢迎使用 🦌 DeerFlow，一个完全开源的超级智能体。通过内置和自定义的 Skills，\nDeerFlow 可以帮你搜索网络、分析数据，还能为你生成幻灯片、\n图片、视频、播客及网页等，几乎可以做任何事情。",
++    description: `欢迎使用 ${PRODUCT_NAME}，一个由 Haifa Agent 驱动的智能体工作空间。通过内置和自定义的 Skills，\n${PRODUCT_NAME} 可以帮你搜索网络、分析数据，还能为你生成幻灯片、\n图片、视频、播客及网页等，几乎可以做任何事情。`,
+@@ -178,2 +179 @@ export const zhCN: Translations = {
+-    createYourOwnSkillDescription:
+-      "创建你的 Agent Skill 来释放 DeerFlow 的潜力。通过自定义技能，DeerFlow\n可以帮你搜索网络、分析数据，还能为你生成幻灯片、\n网页等作品，几乎可以做任何事情。",
++    createYourOwnSkillDescription: `创建你的 Agent Skill 来释放 ${PRODUCT_NAME} 的潜力。通过自定义技能，${PRODUCT_NAME}\n可以帮你搜索网络、分析数据，还能为你生成幻灯片、\n网页等作品，几乎可以做任何事情。`,
+@@ -313,2 +313 @@ export const zhCN: Translations = {
+-    voiceInputStart:
+-      "语音输入。DeerFlow 只接收转写文本，音频由浏览器或系统语音服务处理。",
++    voiceInputStart: `语音输入。${PRODUCT_NAME} 只接收转写文本，音频由浏览器或系统语音服务处理。`,
+@@ -593 +592 @@ export const zhCN: Translations = {
+-      `第 ${attempt} 次取消失败；DeerFlow 将继续重试。`,
++      `第 ${attempt} 次取消失败；${PRODUCT_NAME} 将继续重试。`,
+@@ -595 +594 @@ export const zhCN: Translations = {
+-      `第 ${attempt} 次聊天通知失败；DeerFlow 将退避后重试。`,
++      `第 ${attempt} 次聊天通知失败；${PRODUCT_NAME} 将退避后重试。`,
+@@ -597 +596 @@ export const zhCN: Translations = {
+-    trackingDegraded: "状态检查有所延迟，DeerFlow 仍在重试。",
++    trackingDegraded: `状态检查有所延迟，${PRODUCT_NAME} 仍在重试。`,
+@@ -705,2 +704 @@ export const zhCN: Translations = {
+-      reuseNoticeDescription:
+-        "如果触发时该线程正在运行，DeerFlow 会将本次执行排队，并在线程空闲后启动；超过配置的最长等待时间后会标记为失败。",
++      reuseNoticeDescription: `如果触发时该线程正在运行，${PRODUCT_NAME} 会将本次执行排队，并在线程空闲后启动；超过配置的最长等待时间后会标记为失败。`,
+@@ -847,2 +845 @@ export const zhCN: Translations = {
+-    saveRequested:
+-      "已提交保存请求，DeerFlow 正在根据当前对话生成并保存初版智能体。",
++    saveRequested: `已提交保存请求，${PRODUCT_NAME} 正在根据当前对话生成并保存初版智能体。`,
+@@ -853,2 +850 @@ export const zhCN: Translations = {
+-    agentCreatedPendingRefresh:
+-      "智能体已创建，但 DeerFlow 暂时还无法读取到它。请稍后刷新当前页面。",
++    agentCreatedPendingRefresh: `智能体已创建，但 ${PRODUCT_NAME} 暂时还无法读取到它。请稍后刷新当前页面。`,
+@@ -894,2 +890,2 @@ export const zhCN: Translations = {
+-    officialWebsite: "访问 DeerFlow 官方网站",
+-    githubTooltip: "访问 DeerFlow 的 GitHub 仓库",
++    officialWebsite: `${PRODUCT_NAME} 项目主页`,
++    githubTooltip: `访问 ${PRODUCT_NAME} 的 GitHub 仓库`,
+@@ -897 +893 @@ export const zhCN: Translations = {
+-    visitGithub: "在 GitHub 上查看 DeerFlow",
++    visitGithub: `在 GitHub 上查看 ${PRODUCT_NAME}`,
+@@ -900 +896 @@ export const zhCN: Translations = {
+-    about: "关于 DeerFlow",
++    about: `关于 ${PRODUCT_NAME}`,
+@@ -1014 +1010 @@ export const zhCN: Translations = {
+-      savedDescription: "DeerFlow 已在服务器保存 Token 并启动微信渠道。",
++      savedDescription: `${PRODUCT_NAME} 已在服务器保存 Token 并启动微信渠道。`,
+@@ -1016,2 +1012 @@ export const zhCN: Translations = {
+-      bindDescription:
+-        "将下方指令发送给微信中的机器人，即可绑定到你的 DeerFlow 账号。",
++      bindDescription: `将下方指令发送给微信中的机器人，即可绑定到你的 ${PRODUCT_NAME} 账号。`,
+@@ -1032 +1027 @@ export const zhCN: Translations = {
+-      description: "将微信连接到你的 DeerFlow 工作空间。",
++      description: `将微信连接到你的 ${PRODUCT_NAME} 工作空间。`,
+@@ -1057,2 +1052,2 @@ export const zhCN: Translations = {
+-      buzz: "通过 DeerFlow 智能体接收 Buzz 频道消息和私聊。",
+-      telegram: "通过 DeerFlow Bot 接收 Telegram 私聊消息。",
++      buzz: `通过 ${PRODUCT_NAME} 智能体接收 Buzz 频道消息和私聊。`,
++      telegram: `通过 ${PRODUCT_NAME} Bot 接收 Telegram 私聊消息。`,
+@@ -1060,5 +1055,5 @@ export const zhCN: Translations = {
+-      discord: "通过 DeerFlow Bot 接收 Discord 服务器消息。",
+-      feishu: "通过 DeerFlow 应用接收飞书和 Lark 消息。",
+-      dingtalk: "通过 DeerFlow Bot 接收钉钉 Stream Push 消息。",
+-      wechat: "通过 DeerFlow Bot 接收微信 iLink 消息。",
+-      wecom: "通过 DeerFlow AI Bot 接收企业微信消息。",
++      discord: `通过 ${PRODUCT_NAME} Bot 接收 Discord 服务器消息。`,
++      feishu: `通过 ${PRODUCT_NAME} 应用接收飞书和 Lark 消息。`,
++      dingtalk: `通过 ${PRODUCT_NAME} Bot 接收钉钉 Stream Push 消息。`,
++      wechat: `通过 ${PRODUCT_NAME} Bot 接收微信 iLink 消息。`,
++      wecom: `通过 ${PRODUCT_NAME} AI Bot 接收企业微信消息。`,
+@@ -1071 +1066 @@ export const zhCN: Translations = {
+-    appName: "DeerFlow",
++    appName: `${PRODUCT_NAME}`,
+@@ -1105 +1100 @@ export const zhCN: Translations = {
+-    skillInstallTooltip: "安装技能并使其可在 DeerFlow 中使用",
++    skillInstallTooltip: `安装技能并使其可在 ${PRODUCT_NAME} 中使用`,
+@@ -1140 +1135,2 @@ export const zhCN: Translations = {
+-    sessionScope: "本会话后续符合条件的工具请求会自动批准，包括文件读写和联网。",
++    sessionScope:
++      "本会话后续符合条件的工具请求会自动批准，包括文件读写和联网。",
+@@ -1235 +1231 @@ export const zhCN: Translations = {
+-    keyboardShortcutsDescription: "使用键盘快捷键更快地操作 DeerFlow。",
++    keyboardShortcutsDescription: `使用键盘快捷键更快地操作 ${PRODUCT_NAME}。`,
+@@ -1243 +1239 @@ export const zhCN: Translations = {
+-    description: "根据你的偏好调整 DeerFlow 的界面和行为。",
++    description: `根据你的偏好调整 ${PRODUCT_NAME} 的界面和行为。`,
+@@ -1296,2 +1292 @@ export const zhCN: Translations = {
+-      description:
+-        "DeerFlow 会在后台不断从你的对话中自动学习。这些记忆能帮助 DeerFlow 更好地理解你，并提供更个性化的体验。",
++      description: `${PRODUCT_NAME} 会在后台不断从你的对话中自动学习。这些记忆能帮助 ${PRODUCT_NAME} 更好地理解你，并提供更个性化的体验。`,
+@@ -1461 +1456 @@ export const zhCN: Translations = {
+-      description: "连接可在浏览器外向 DeerFlow 发送消息的即时通讯账号。",
++      description: `连接可在浏览器外向 ${PRODUCT_NAME} 发送消息的即时通讯账号。`,
+@@ -1516,2 +1511 @@ export const zhCN: Translations = {
+-        changeAppDescription:
+-          "把你的 DeerFlow 账号指向另一个 Lark/飞书 App。只影响你自己的账号，不影响其他用户。",
++        changeAppDescription: `把你的 ${PRODUCT_NAME} 账号指向另一个 Lark/飞书 App。只影响你自己的账号，不影响其他用户。`,
+@@ -1529,3 +1523,2 @@ export const zhCN: Translations = {
+-        authStarted: "授权页已打开，DeerFlow 会自动检测授权结果。",
+-        authorizationStillPending:
+-          "还没有检测到授权完成。请在浏览器完成授权；DeerFlow 会继续自动检测。如果页面没有更新，可点击“我已完成授权”。",
++        authStarted: `授权页已打开，${PRODUCT_NAME} 会自动检测授权结果。`,
++        authorizationStillPending: `还没有检测到授权完成。请在浏览器完成授权；${PRODUCT_NAME} 会继续自动检测。如果页面没有更新，可点击“我已完成授权”。`,
+@@ -1673,2 +1666 @@ export const zhCN: Translations = {
+-        openAuthLinkDescription:
+-          "打开下面的链接完成授权。DeerFlow 会持续自动检测，并在授权通过后保存连接状态。",
++        openAuthLinkDescription: `打开下面的链接完成授权。${PRODUCT_NAME} 会持续自动检测，并在授权通过后保存连接状态。`,
+@@ -1676,2 +1668 @@ export const zhCN: Translations = {
+-        waitingAuthDescription:
+-          "请在刚打开的浏览器页面完成授权。DeerFlow 会自动更新这里的状态；下方按钮只是兜底操作。",
++        waitingAuthDescription: `请在刚打开的浏览器页面完成授权。${PRODUCT_NAME} 会自动更新这里的状态；下方按钮只是兜底操作。`,
+@@ -1701,2 +1692 @@ export const zhCN: Translations = {
+-        authNextDescription:
+-          "点击“连接飞书”后，DeerFlow 会先检查当前状态；未连接或授权过期时会拉起浏览器授权。",
++        authNextDescription: `点击“连接飞书”后，${PRODUCT_NAME} 会先检查当前状态；未连接或授权过期时会拉起浏览器授权。`,
+@@ -1761,2 +1751 @@ export const zhCN: Translations = {
+-      emptyDescription:
+-        "将你的 Agent Skill 文件夹放在 DeerFlow 根目录下的 `/skills/custom` 文件夹中。",
++      emptyDescription: `将你的 Agent Skill 文件夹放在 ${PRODUCT_NAME} 根目录下的 \`/skills/custom\` 文件夹中。`,
+@@ -1774,2 +1763 @@ export const zhCN: Translations = {
+-      description:
+-        "DeerFlow 只会在窗口不活跃时发送完成通知，特别适合长时间任务：你可以先去做别的事，完成后会收到提醒。",
++      description: `${PRODUCT_NAME} 只会在窗口不活跃时发送完成通知，特别适合长时间任务：你可以先去做别的事，完成后会收到提醒。`,
+@@ -1780 +1768 @@ export const zhCN: Translations = {
+-      testTitle: "DeerFlow",
++      testTitle: `${PRODUCT_NAME}`,
+@@ -1793,2 +1781 @@ export const zhCN: Translations = {
+-      ssoPasswordMessage:
+-        "此账号通过 {provider} 登录，DeerFlow 无法在此管理或修改密码。请前往你的 SSO 提供商账号设置中进行操作。",
++      ssoPasswordMessage: `此账号通过 {provider} 登录，${PRODUCT_NAME} 无法在此管理或修改密码。请前往你的 SSO 提供商账号设置中进行操作。`,
+@@ -1819,2 +1806 @@ export const zhCN: Translations = {
+-    rememberMeDescription:
+-      "下次打开 DeerFlow 时尽量保持当前会话，仅保存邮箱，不保存密码。",
++    rememberMeDescription: `下次打开 ${PRODUCT_NAME} 时尽量保持当前会话，仅保存邮箱，不保存密码。`,
+@@ -1826,2 +1812 @@ export const zhCN: Translations = {
+-    adminSetupRequiredDescription:
+-      "DeerFlow 需要先创建管理员账号，然后才能创建新的普通账号。",
++    adminSetupRequiredDescription: `${PRODUCT_NAME} 需要先创建管理员账号，然后才能创建新的普通账号。`,
+diff --git a/frontend/tests/e2e/agent-chat.spec.ts b/frontend/tests/e2e/agent-chat.spec.ts
+index 3cd11af..7fa74c7 100644
+--- a/frontend/tests/e2e/agent-chat.spec.ts
++++ b/frontend/tests/e2e/agent-chat.spec.ts
+@@ -167 +167,3 @@ test.describe("Agent chat", () => {
+-      page.getByText("DeerFlow is AI and can make mistakes", { exact: true }),
++      page.getByText("Haifa Agent Super Harness is AI and can make mistakes", {
++        exact: true,
++      }),
+diff --git a/frontend/tests/e2e/background-tasks.spec.ts b/frontend/tests/e2e/background-tasks.spec.ts
+index 42649d1..e469bdb 100644
+--- a/frontend/tests/e2e/background-tasks.spec.ts
++++ b/frontend/tests/e2e/background-tasks.spec.ts
+@@ -221 +221 @@ test("shows, refreshes, and cancels current-chat background tasks", async ({
+-      "Chat notification attempt 2 failed; DeerFlow will retry with backoff.",
++      "Chat notification attempt 2 failed; Haifa Agent Super Harness will retry with backoff.",
+@@ -255 +255 @@ test("shows, refreshes, and cancels current-chat background tasks", async ({
+-      "Cancellation attempt 4 failed; DeerFlow will keep retrying.",
++      "Cancellation attempt 4 failed; Haifa Agent Super Harness will keep retrying.",
+diff --git a/frontend/tests/e2e/landing.spec.ts b/frontend/tests/e2e/landing.spec.ts
+index c619035..793fc8e 100644
+--- a/frontend/tests/e2e/landing.spec.ts
++++ b/frontend/tests/e2e/landing.spec.ts
+@@ -10 +10,4 @@ test.describe("Landing page", () => {
+-      page.locator("header").first().getByText("DeerFlow", { exact: true }),
++      page
++        .locator("header")
++        .first()
++        .getByText("Haifa Agent Super Harness", { exact: true }),
+@@ -13 +16 @@ test.describe("Landing page", () => {
+-    await expect(page.locator("h1")).toContainText("DeerFlow");
++    await expect(page.locator("h1")).toContainText("Haifa Agent Super Harness");
+diff --git a/frontend/tests/unit/app/github-stars.test.ts b/frontend/tests/unit/app/github-stars.test.ts
+index bb91494..b3b22d4 100644
+--- a/frontend/tests/unit/app/github-stars.test.ts
++++ b/frontend/tests/unit/app/github-stars.test.ts
+@@ -35 +35 @@ describe("runtime GitHub stars", () => {
+-      "https://api.github.com/repos/bytedance/deer-flow",
++      "https://api.github.com/repos/haifa-agent/haifa-agent-super-harness",
+diff --git a/frontend/tests/unit/components/auth/remember-session-option.test.ts b/frontend/tests/unit/components/auth/remember-session-option.test.ts
+index 82bd4b6..b7834ff 100644
+--- a/frontend/tests/unit/components/auth/remember-session-option.test.ts
++++ b/frontend/tests/unit/components/auth/remember-session-option.test.ts
+@@ -30 +30 @@ describe("RememberSessionOption", () => {
+-      "下次打开 DeerFlow 时尽量保持当前会话，仅保存邮箱，不保存密码。",
++      "下次打开 Haifa Agent Super Harness 时尽量保持当前会话，仅保存邮箱，不保存密码。",
+diff --git a/frontend/tests/unit/core/artifacts/viewer.test.ts b/frontend/tests/unit/core/artifacts/viewer.test.ts
+index c183b1f..48cb6ac 100644
+--- a/frontend/tests/unit/core/artifacts/viewer.test.ts
++++ b/frontend/tests/unit/core/artifacts/viewer.test.ts
+@@ -162 +162 @@ describe("artifactViewerTitle", () => {
+-      "report.md - DeerFlow",
++      "report.md - Haifa Agent Super Harness",
+@@ -167 +167 @@ describe("artifactViewerTitle", () => {
+-    expect(artifactViewerTitle(undefined)).toBe("DeerFlow");
++    expect(artifactViewerTitle(undefined)).toBe("Haifa Agent Super Harness");
+diff --git a/frontend/tests/unit/core/i18n/translations.test.ts b/frontend/tests/unit/core/i18n/translations.test.ts
+index acbe278..cd36097 100644
+--- a/frontend/tests/unit/core/i18n/translations.test.ts
++++ b/frontend/tests/unit/core/i18n/translations.test.ts
+@@ -12 +12 @@ describe("core copy loading", () => {
+-      "DeerFlow is AI and can make mistakes",
++      "Haifa Agent Super Harness is AI and can make mistakes",
+@@ -18 +18 @@ describe("core copy loading", () => {
+-      "Buzz channels and direct messages through your DeerFlow agent.",
++      "Buzz channels and direct messages through your Haifa Agent Super Harness agent.",
+@@ -21 +21 @@ describe("core copy loading", () => {
+-      "通过 DeerFlow 智能体接收 Buzz 频道消息和私聊。",
++      "通过 Haifa Agent Super Harness 智能体接收 Buzz 频道消息和私聊。",

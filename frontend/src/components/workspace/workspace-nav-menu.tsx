@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { PRODUCT_LINKS } from "@/core/branding";
 import { useI18n } from "@/core/i18n/hooks";
 
 import { GithubIcon } from "./github-icon";
@@ -90,7 +91,7 @@ export function WorkspaceNavMenu() {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <a
-                    href="https://deerflow.tech/"
+                    href={PRODUCT_LINKS.home}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -100,7 +101,7 @@ export function WorkspaceNavMenu() {
                     </DropdownMenuItem>
                   </a>
                   <a
-                    href="https://github.com/bytedance/deer-flow"
+                    href={PRODUCT_LINKS.repository}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -111,7 +112,7 @@ export function WorkspaceNavMenu() {
                   </a>
                   <DropdownMenuSeparator />
                   <a
-                    href="https://github.com/bytedance/deer-flow/issues"
+                    href={PRODUCT_LINKS.issues}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -120,7 +121,11 @@ export function WorkspaceNavMenu() {
                       {t.workspace.reportIssue}
                     </DropdownMenuItem>
                   </a>
-                  <a href="mailto:support@deerflow.tech">
+                  <a
+                    href={PRODUCT_LINKS.support}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <DropdownMenuItem>
                       <MailIcon />
                       {t.workspace.contactUs}

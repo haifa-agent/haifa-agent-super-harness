@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef } from "react";
 
+import { PRODUCT_NAME } from "@/core/branding";
 import { useRenderActivity } from "@/core/dom/render-activity";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ export function SkillsSection({ className }: { className?: string }) {
           Agent Skills are loaded progressively — only what&apos;s needed, when
           it&apos;s needed.
           <br />
-          Extend DeerFlow with your own skill files, or use our built-in
+          Extend {PRODUCT_NAME} with your own skill files, or use our built-in
           library.
         </div>
       }

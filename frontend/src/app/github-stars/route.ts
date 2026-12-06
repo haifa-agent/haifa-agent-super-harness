@@ -1,3 +1,4 @@
+import { PRODUCT_LINKS } from "@/core/branding";
 import { env } from "@/env";
 
 // Resolve deployment credentials on requests, never while prerendering a build.
@@ -15,16 +16,13 @@ export async function GET() {
   if (!token) return new Response(null, { status: 204, headers });
 
   try {
-    const response = await fetch(
-      "https://api.github.com/repos/bytedance/deer-flow",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        next: { revalidate: 3600 },
+    const response = await fetch(PRODUCT_LINKS.repositoryApi, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
-    );
+      next: { revalidate: 3600 },
+    });
     if (response.ok) {
       const data = (await response.json()) as { stargazers_count?: unknown };
       if (

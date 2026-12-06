@@ -1,69 +1,43 @@
-/**
- * About DeerFlow markdown content. Inlined to avoid raw-loader dependency
- * (Turbopack cannot resolve raw-loader for .md imports).
- */
-import { APP_VERSION } from "@/version";
+/** Product description with explicit attribution for the frozen frontend. */
+import { PRODUCT_LINKS, PRODUCT_NAME } from "@/core/branding";
 
-export const aboutMarkdown = `# 🦌 [About DeerFlow ${APP_VERSION}](https://github.com/bytedance/deer-flow)
+export const aboutMarkdown = {
+  "zh-CN": `# ${PRODUCT_NAME}
 
-> **From Open Source, Back to Open Source**
+${PRODUCT_NAME} 是基于 **Haifa Agent** 的智能体工作空间，提供对话、工具与技能、文件产出物及业务集成。
 
-DeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is an open-source **super agent harness** that orchestrates **sub-agents**, **memory**, and **sandboxes** to do almost anything — powered by **extensible skills**.
+智能体运行由 Haifa Agent 提供；前端复用固定版本的 DeerFlow，并通过 Haifa 后端兼容其协议。
 
----
+## 项目与支持
 
-## 🚀 Core Features
+- [项目仓库](${PRODUCT_LINKS.repository})
+- [问题反馈与支持](${PRODUCT_LINKS.issues})
 
-* **Skills & Tools**: With built-in and extensible skills and tools, DeerFlow can do almost anything.
-* **Sub-Agents**: Sub-Agents help the main agent to do the tasks that are too complex to be done by the main agent.
-* **Sandbox & File System**: Safely execute code and manipulate files in the sandbox.
-* **Context Engineering**: Isolated sub-agent context, summarization to keep the context window sharp.
-* **Long-Term Memory**: Keep recording the user's profile, top of mind, and conversation history.
+## 第三方来源与致谢
 
----
+本产品前端基于 [DeerFlow](https://github.com/bytedance/deer-flow) 的固定提交 \`e545c28ac301e6f9feae247c513d8ea8f83df294\`。
+感谢 DeerFlow 作者与贡献者，以及 Next.js、React、Shadcn 和其他开源依赖的维护者。
 
-## 🌟 GitHub Repository
+DeerFlow 前端采用 MIT 许可证；原始版权、许可文本与补丁来源记录保留在仓库的 \`third-party/deerflow/\` 中。
+内置文档和演示记录中的 DeerFlow 指上游项目，其配置说明不代表本产品的部署方式。
+`,
+  "en-US": `# ${PRODUCT_NAME}
 
-![Star History Chart](https://api.star-history.com/svg?repos=bytedance/deer-flow&type=Date)
+${PRODUCT_NAME} is an agent workspace powered by **Haifa Agent**, with conversations, tools, skills, artifacts, and business integrations.
 
-Explore DeerFlow on GitHub: [github.com/bytedance/deer-flow](https://github.com/bytedance/deer-flow)
+Haifa Agent provides the agent runtime. The frontend reuses a pinned version of DeerFlow with a compatible Haifa backend.
 
-## 🌐 Official Website
+## Project and support
 
-Visit the official website of DeerFlow: [deerflow.tech](https://deerflow.tech/)
+- [Project repository](${PRODUCT_LINKS.repository})
+- [Issues and support](${PRODUCT_LINKS.issues})
 
-## 📧 Support
+## Third-party attribution
 
-If you have any questions or need help, please contact us at [support@deerflow.tech](mailto:support@deerflow.tech).
+The frontend is based on [DeerFlow](https://github.com/bytedance/deer-flow) at commit \`e545c28ac301e6f9feae247c513d8ea8f83df294\`.
+Thanks to the DeerFlow authors and contributors and the maintainers of Next.js, React, Shadcn, and the other open-source dependencies.
 
----
-
-## 📜 License
-
-DeerFlow is proudly open source and distributed under the **MIT License**.
-
----
-
-## 🙌 Acknowledgments
-
-We extend our heartfelt gratitude to the open source projects and contributors who have made DeerFlow a reality. We truly stand on the shoulders of giants.
-
-### Core Frameworks
-- **[LangChain](https://github.com/langchain-ai/langchain)**: A phenomenal framework that powers our LLM interactions and chains.
-- **[LangGraph](https://github.com/langchain-ai/langgraph)**: Enabling sophisticated multi-agent orchestration.
-- **[Next.js](https://nextjs.org/)**: A cutting-edge framework for building web applications.
-
-### UI Libraries
-- **[Shadcn](https://ui.shadcn.com/)**: Minimalistic components that power our UI.
-- **[SToneX](https://github.com/stonexer)**: For his invaluable contribution to token-by-token visual effects.
-
-These outstanding projects form the backbone of DeerFlow and exemplify the transformative power of open source collaboration.
-
-### Special Thanks
-Finally, we want to express our heartfelt gratitude to the core authors of DeerFlow 1.0 and 2.0:
-
-- **[Daniel Walnut](https://github.com/hetaoBackend/)**
-- **[Henry Li](https://github.com/magiccube/)**
-
-Without their vision, passion and dedication, \`DeerFlow\` would not be what it is today.
-`;
+The DeerFlow frontend is MIT licensed. Original copyright, license text, and patch provenance are retained under \`third-party/deerflow/\` in the repository.
+DeerFlow references in bundled documentation and demo records describe the upstream project; its deployment instructions do not describe this product.
+`,
+};
