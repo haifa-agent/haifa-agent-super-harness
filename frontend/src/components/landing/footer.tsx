@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { PRODUCT_NAME } from "@/core/branding";
 import { cn } from "@/lib/utils";
 
 export type FooterProps = {
@@ -22,8 +23,10 @@ export function Footer({ className }: FooterProps) {
         </p>
       </div>
       <div className="text-muted-foreground container mb-8 flex flex-col items-center justify-center text-xs">
-        <p>Licensed under MIT License</p>
-        <p>&copy; {year} DeerFlow</p>
+        <p>Includes the MIT-licensed DeerFlow frontend</p>
+        <p>
+          &copy; {year} {PRODUCT_NAME}
+        </p>
       </div>
     </footer>
   );

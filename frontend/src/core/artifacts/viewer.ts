@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@/core/branding";
 import { resolveStaticDemoArtifact } from "@/core/threads/static-demo";
 import { checkCodeFile, getFileName } from "@/core/utils/files";
 
@@ -116,7 +117,7 @@ export function parseArtifactViewerQuery(
  * anything an effect writes.
  */
 export function artifactViewerTitle(filepath: string | undefined) {
-  return filepath ? `${getFileName(filepath)} - DeerFlow` : "DeerFlow";
+  return filepath ? `${getFileName(filepath)} - ${PRODUCT_NAME}` : PRODUCT_NAME;
 }
 
 /**

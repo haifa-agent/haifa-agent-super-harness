@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, type RefObject } from "react";
 
 import { type BentoCardProps } from "@/components/ui/magic-bento";
+import { PRODUCT_NAME } from "@/core/branding";
 import {
   usePrefersReducedMotion,
   useRenderActivity,
@@ -53,9 +54,9 @@ const features: BentoCardProps[] = [
   },
   {
     color: COLOR,
-    label: "Free",
-    title: "Open Source",
-    description: "MIT License, self-hosted, full control",
+    label: "Self-hosted",
+    title: "Deployment",
+    description: "Run with your own Haifa Agent backend",
   },
 ];
 
@@ -68,8 +69,8 @@ export function WhatsNewSection({ className }: { className?: string }) {
   return (
     <Section
       className={cn("", className)}
-      title="What's New in DeerFlow 2.0"
-      subtitle="DeerFlow is now evolving from a Deep Research agent into a full-stack Super Agent"
+      title={`Explore ${PRODUCT_NAME}`}
+      subtitle="An agent workspace powered by Haifa Agent"
     >
       <div
         ref={bentoContainerRef}

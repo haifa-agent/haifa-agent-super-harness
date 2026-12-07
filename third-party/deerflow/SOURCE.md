@@ -91,6 +91,25 @@ Patch `0011-isolate-memory-across-tabs.patch` notifies retained workspace tabs
 of account changes. The gateway confirms the active identity before the memory
 panel renders. Reads and mutation results use account-specific query keys.
 
+Patch `0012-haifa-product-branding.patch` implements the product branding
+approved on 2026-12-06. Product names, descriptions, and project/support links
+come from `frontend/src/core/branding.ts`. Both locale dictionaries, auth pages,
+landing/workspace chrome, browser titles, and the localized About page use that
+name. Narrow headers wrap the full name; the collapsed sidebar uses `HA` with
+the full accessible name. Local chat sharing uses the current deployment origin.
+Memory export filenames use a product prefix. Borrowed upstream version,
+partnership, and product-license claims are removed from product presentation.
+
+There is no REST/SSE/WS/auth payload, configuration-key, persisted-key, or
+runtime change. Upstream reference docs and demo records retain their names
+and provenance; the docs layout identifies them as upstream material and links
+to the pinned source instead of `main`. The original MIT license and copyright
+records remain intact. Validation covers the existing artifact-title,
+translation, auth-hint, and GitHub-count unit cases, frontend lint/type checks,
+responsive landing-page browser checks, and pinned-source patch reconstruction.
+The inventory digest for the full resulting import is recorded in
+`manifest.json`.
+
 Do not follow DeerFlow `main`. An update requires an explicit new approved
 commit, a fresh archive import, license review, manifest/hash regeneration,
 patch-state review, and the relevant frontend checks. Never refresh the

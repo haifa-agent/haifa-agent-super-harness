@@ -284,11 +284,17 @@ export function MemorySettingsPage() {
   return <AccountMemorySettings key={user.id} checkingSession={isLoading} />;
 }
 
-function AccountMemorySettings({ checkingSession }: { checkingSession: boolean }) {
+function AccountMemorySettings({
+  checkingSession,
+}: {
+  checkingSession: boolean;
+}) {
   const active = useRef(false);
   useEffect(() => {
     active.current = !checkingSession;
-    return () => { active.current = false; };
+    return () => {
+      active.current = false;
+    };
   }, [checkingSession]);
   const { t } = useI18n();
   const { memory, isLoading, error } = useMemory();
@@ -406,7 +412,7 @@ function AccountMemorySettings({ checkingSession }: { checkingSession: boolean }
       setIsExporting(true);
       const exportedMemory = await exportMemory();
       if (!active.current) return;
-      const fileName = `deerflow-memory-${(exportedMemory.lastUpdated || new Date().toISOString()).replace(/[:.]/g, "-")}.json`;
+      const fileName = `haifa-agent-super-harness-memory-${(exportedMemory.lastUpdated || new Date().toISOString()).replace(/[:.]/g, "-")}.json`;
       const blob = new Blob([JSON.stringify(exportedMemory, null, 2)], {
         type: "application/json",
       });

@@ -9,6 +9,8 @@ import {
   VideoIcon,
 } from "lucide-react";
 
+import { PRODUCT_NAME } from "@/core/branding";
+
 import type { Translations } from "./types";
 
 export const enUS: Translations = {
@@ -60,7 +62,7 @@ export const enUS: Translations = {
       notice:
         "Discover integrations for your team. Connect accounts and configure access when you need them.",
       configured: "Configured",
-      nativeHint: "Supported by DeerFlow · requires deployment configuration",
+      nativeHint: `Supported by ${PRODUCT_NAME} · requires deployment configuration`,
       guideHint: "Setup reference · not connected",
       unknownStatus: "Status unavailable",
       notConnected: "Not connected",
@@ -68,7 +70,7 @@ export const enUS: Translations = {
     integrationSkills: "From plugins",
     sharedSkills: "Shared skills",
     title: "Capability Center",
-    description: "Add tools and skills that help DeerFlow work your way.",
+    description: `Add tools and skills that help ${PRODUCT_NAME} work your way.`,
     plugins: "Plugins",
     skills: "Skills",
     searchPlugins: "Search plugins by name or purpose",
@@ -177,12 +179,10 @@ export const enUS: Translations = {
   // Welcome
   welcome: {
     greeting: "Hello, again!",
-    description:
-      "Welcome to 🦌 DeerFlow, an open source super agent. With built-in and custom skills, DeerFlow helps you search on the web, analyze data, and generate artifacts like slides, web pages and do almost anything.",
+    description: `Welcome to ${PRODUCT_NAME}, an agent workspace powered by Haifa Agent. With built-in and custom skills, ${PRODUCT_NAME} helps you search on the web, analyze data, and generate artifacts like slides, web pages and do almost anything.`,
 
     createYourOwnSkill: "Create Your Own Skill",
-    createYourOwnSkillDescription:
-      "Create your own skill to release the power of DeerFlow. With customized skills,\nDeerFlow can help you search on the web, analyze data, and generate\n artifacts like slides, web pages and do almost anything.",
+    createYourOwnSkillDescription: `Create your own skill to release the power of ${PRODUCT_NAME}. With customized skills,\n${PRODUCT_NAME} can help you search on the web, analyze data, and generate\n artifacts like slides, web pages and do almost anything.`,
   },
 
   // Clipboard
@@ -305,7 +305,7 @@ export const enUS: Translations = {
   // Input Box
   inputBox: {
     placeholder: "How can I assist you today?",
-    disclaimer: "DeerFlow is AI and can make mistakes",
+    disclaimer: `${PRODUCT_NAME} is AI and can make mistakes`,
     createSkillPrompt:
       "We're going to build a new skill step by step with `skill-creator`. To start, what do you want this skill to do?",
     addAttachments: "Add attachments",
@@ -326,8 +326,7 @@ export const enUS: Translations = {
     inputPolishCancel: "Cancel polishing",
     voiceInputStartLabel: "Dictate with voice",
     voiceInputStopLabel: "Stop voice input",
-    voiceInputStart:
-      "Dictate with voice. DeerFlow receives only transcribed text; audio is handled by your browser or system speech service.",
+    voiceInputStart: `Dictate with voice. ${PRODUCT_NAME} receives only transcribed text; audio is handled by your browser or system speech service.`,
     voiceInputStop: "Stop voice input",
     voiceInputListening: "Listening... Click to stop voice input.",
     voiceInputUnsupported:
@@ -638,12 +637,12 @@ export const enUS: Translations = {
     cancelling: "Cancelling…",
     cancelFailed: "Failed to cancel task",
     cancellationRetrying: (attempt) =>
-      `Cancellation attempt ${attempt} failed; DeerFlow will keep retrying.`,
+      `Cancellation attempt ${attempt} failed; ${PRODUCT_NAME} will keep retrying.`,
     notificationRetrying: (attempt) =>
-      `Chat notification attempt ${attempt} failed; DeerFlow will retry with backoff.`,
+      `Chat notification attempt ${attempt} failed; ${PRODUCT_NAME} will retry with backoff.`,
     notificationStopped:
       "Chat notification delivery stopped after repeated or permanent failures.",
-    trackingDegraded: "Status checks are delayed; DeerFlow is still retrying.",
+    trackingDegraded: `Status checks are delayed; ${PRODUCT_NAME} is still retrying.`,
     viewDetails: "View details",
     hideDetails: "Hide details",
     detailsFailed: "Couldn't load task details",
@@ -753,8 +752,7 @@ export const enUS: Translations = {
       reuse: "Reuse thread",
       threadIdPlaceholder: "Thread ID",
       reuseNoticeTitle: "Uses this thread's conversation history",
-      reuseNoticeDescription:
-        "If this thread has an active run at the scheduled time, DeerFlow queues this occurrence and starts it when the thread is available. It fails if the configured queue wait limit is exceeded.",
+      reuseNoticeDescription: `If this thread has an active run at the scheduled time, ${PRODUCT_NAME} queues this occurrence and starts it when the thread is available. It fails if the configured queue wait limit is exceeded.`,
     },
     search: {
       placeholder: "Search task titles or prompts",
@@ -904,14 +902,12 @@ export const enUS: Translations = {
       "The new custom agent name is {name}. Help me design its purpose, behavior, and SOUL.md before saving it.",
     save: "Save agent",
     saving: "Saving agent...",
-    saveRequested:
-      "Save requested. DeerFlow is generating and saving an initial version now.",
+    saveRequested: `Save requested. ${PRODUCT_NAME} is generating and saving an initial version now.`,
     saveHint:
       "You can save this agent at any time from the top-right menu, even if this is only a first draft.",
     saveCommandMessage:
       "Please save this custom agent now based on everything we have discussed so far. Treat this as my explicit confirmation to save. If some details are still missing, make reasonable assumptions, generate a concise first SOUL.md in English, and call setup_agent immediately without asking me for more confirmation.",
-    agentCreatedPendingRefresh:
-      "The agent was created, but DeerFlow could not load it yet. Please refresh this page in a moment.",
+    agentCreatedPendingRefresh: `The agent was created, but ${PRODUCT_NAME} could not load it yet. Please refresh this page in a moment.`,
     more: "More actions",
     agentCreated: "Agent created!",
     startChatting: "Start chatting",
@@ -954,13 +950,13 @@ export const enUS: Translations = {
 
   // Workspace
   workspace: {
-    officialWebsite: "DeerFlow's official website",
-    githubTooltip: "DeerFlow on GitHub",
+    officialWebsite: `${PRODUCT_NAME} project home`,
+    githubTooltip: `${PRODUCT_NAME} on GitHub`,
     settingsAndMore: "Settings and more",
-    visitGithub: "DeerFlow on GitHub",
+    visitGithub: `${PRODUCT_NAME} on GitHub`,
     reportIssue: "Report an issue",
     contactUs: "Contact us",
-    about: "About DeerFlow",
+    about: `About ${PRODUCT_NAME}`,
     logout: "Log out",
     gatewayUnavailable: "Gateway is temporarily unavailable.",
     gatewayUnavailableRetrying: "Retrying in the background…",
@@ -972,7 +968,8 @@ export const enUS: Translations = {
 
   // Conversation
   conversation: {
-    runFailed: "This run failed. The messages above may belong to earlier runs.",
+    runFailed:
+      "This run failed. The messages above may belong to earlier runs.",
     noMessages: "No messages yet",
     startConversation: "Start a conversation to see messages here",
     branchCreated: "Conversation branch created",
@@ -1080,11 +1077,9 @@ export const enUS: Translations = {
       already_bound:
         "WeChat says this bot is already linked. Close this dialog and check its connection, or choose a different bot on your phone.",
       saved: "Token saved securely",
-      savedDescription:
-        "DeerFlow has saved your token on the server and started the WeChat channel.",
+      savedDescription: `${PRODUCT_NAME} has saved your token on the server and started the WeChat channel.`,
       bindTitle: "One more step: link your account",
-      bindDescription:
-        "Send this command to the bot in WeChat to link it to your DeerFlow account.",
+      bindDescription: `Send this command to the bot in WeChat to link it to your ${PRODUCT_NAME} account.`,
       bindWaiting: "Waiting for your message in WeChat…",
       bindLoading: "Preparing your account connection…",
       bindFailed:
@@ -1101,7 +1096,7 @@ export const enUS: Translations = {
 
       login: "Scan QR code",
       manual: "Use token",
-      description: "Connect WeChat to your DeerFlow workspace.",
+      description: `Connect WeChat to your ${PRODUCT_NAME} workspace.`,
       loading: "Generating QR code…",
       imageTitle: "WeChat login QR code",
       scan: "Scan this code with WeChat, then confirm on your phone.",
@@ -1128,21 +1123,21 @@ export const enUS: Translations = {
     saveAndConnect: "Save and connect",
     saveChanges: "Save changes",
     descriptions: {
-      buzz: "Buzz channels and direct messages through your DeerFlow agent.",
-      telegram: "Telegram direct messages through your DeerFlow bot.",
+      buzz: `Buzz channels and direct messages through your ${PRODUCT_NAME} agent.`,
+      telegram: `Telegram direct messages through your ${PRODUCT_NAME} bot.`,
       slack: "Slack workspace messages and mentions.",
-      discord: "Discord server messages through your DeerFlow bot.",
-      feishu: "Feishu and Lark messages through your DeerFlow app.",
-      dingtalk: "DingTalk Stream Push messages through your DeerFlow bot.",
-      wechat: "WeChat iLink messages through your DeerFlow bot.",
-      wecom: "WeCom messages through your DeerFlow AI bot.",
+      discord: `Discord server messages through your ${PRODUCT_NAME} bot.`,
+      feishu: `Feishu and Lark messages through your ${PRODUCT_NAME} app.`,
+      dingtalk: `DingTalk Stream Push messages through your ${PRODUCT_NAME} bot.`,
+      wechat: `WeChat iLink messages through your ${PRODUCT_NAME} bot.`,
+      wecom: `WeCom messages through your ${PRODUCT_NAME} AI bot.`,
     },
     connectedAs: (name: string) => `Connected as ${name}.`,
   },
 
   // Page titles (document title)
   pages: {
-    appName: "DeerFlow",
+    appName: `${PRODUCT_NAME}`,
     chats: "Chats",
     newChat: "New chat",
     untitled: "Untitled",
@@ -1178,7 +1173,7 @@ export const enUS: Translations = {
     writeFile: "Write file",
     clickToViewContent: "Click to view file content",
     writeTodos: "Update to-do list",
-    skillInstallTooltip: "Install skill and make it available to DeerFlow",
+    skillInstallTooltip: `Install skill and make it available to ${PRODUCT_NAME}`,
     browserNavigate: (url: string) => `Open ${url} in browser`,
     browserNavigateGeneric: "Open page in browser",
     browserClick: "Click element in browser",
@@ -1213,10 +1208,12 @@ export const enUS: Translations = {
     once: "Allow once",
     session: "Allow for this session",
     reject: "Reject",
-    sessionScope: "Eligible tool requests in this conversation will be approved automatically, including file and network access.",
+    sessionScope:
+      "Eligible tool requests in this conversation will be approved automatically, including file and network access.",
     individualScope: "This request requires an individual decision.",
     approvedOnce: "Allowed this operation",
-    approvedForSession: "Allowed this operation and requested consent for this conversation.",
+    approvedForSession:
+      "Allowed this operation and requested consent for this conversation.",
     approvedAutomatically: "Approved under the current conversation’s consent.",
     rejectedResult: "This operation will not run.",
     executionResult: "The tool message will show the execution result.",
@@ -1311,8 +1308,7 @@ export const enUS: Translations = {
     noResults: "No results found.",
     actions: "Actions",
     keyboardShortcuts: "Keyboard Shortcuts",
-    keyboardShortcutsDescription:
-      "Navigate DeerFlow faster with keyboard shortcuts.",
+    keyboardShortcutsDescription: `Navigate ${PRODUCT_NAME} faster with keyboard shortcuts.`,
     openCommandPalette: "Open Command Palette",
     toggleSidebar: "Toggle Sidebar",
   },
@@ -1320,7 +1316,7 @@ export const enUS: Translations = {
   // Settings
   settings: {
     title: "Settings",
-    description: "Adjust how DeerFlow looks and behaves for you.",
+    description: `Adjust how ${PRODUCT_NAME} looks and behaves for you.`,
     models: {
       title: "Models",
       description:
@@ -1375,8 +1371,7 @@ export const enUS: Translations = {
     },
     memory: {
       title: "Memory",
-      description:
-        "DeerFlow automatically learns from your conversations in the background. These memories help DeerFlow understand you better and deliver a more personalized experience.",
+      description: `${PRODUCT_NAME} automatically learns from your conversations in the background. These memories help ${PRODUCT_NAME} understand you better and deliver a more personalized experience.`,
       empty: "No memory data to display.",
       rawJson: "Raw JSON",
       exportButton: "Export memory",
@@ -1547,8 +1542,7 @@ export const enUS: Translations = {
     },
     channels: {
       title: "Channels",
-      description:
-        "Connect IM accounts that can send messages to DeerFlow from outside the browser.",
+      description: `Connect IM accounts that can send messages to ${PRODUCT_NAME} from outside the browser.`,
       disabled:
         "Channel connections are not enabled on this server. Ask an administrator to enable channel_connections.",
     },
@@ -1606,8 +1600,7 @@ export const enUS: Translations = {
         existingAppSaved: "Office app saved",
         changeAppButton: "Change Lark app",
         changeAppTitle: "Switch to a different Lark app",
-        changeAppDescription:
-          "Point your DeerFlow account at a different Lark/Feishu app. This only affects your account; other users are not changed.",
+        changeAppDescription: `Point your ${PRODUCT_NAME} account at a different Lark/Feishu app. This only affects your account; other users are not changed.`,
         changeAppIdLabel: "App ID",
         changeAppSecretLabel: "App Secret",
         changeAppAuthResetNote:
@@ -1620,10 +1613,9 @@ export const enUS: Translations = {
         brandLark: "Lark",
         connectionStarted: "Connection link opened",
         connectionReady: "Connection is ready. Opening authorization...",
-        authStarted:
-          "Authorization page opened. DeerFlow will detect completion automatically.",
+        authStarted: `Authorization page opened. ${PRODUCT_NAME} will detect completion automatically.`,
         authorizationStillPending:
-          'Authorization is not complete yet. Finish it in the browser; DeerFlow keeps checking automatically. You can click "I completed authorization" if the page does not update.',
+          'Authorization is not complete yet. Finish it in the browser; ${PRODUCT_NAME} keeps checking automatically. You can click "I completed authorization" if the page does not update.',
         permissionTitle: "Permissions to request",
         officeTitle: "Feishu office",
         officeApp: "Office app identity",
@@ -1664,8 +1656,7 @@ export const enUS: Translations = {
         recoveryAuthorizedTitle: "Feishu authorization completed",
         recoveryAuthorizedDescription:
           "Return to the original Feishu chat and click Continue original task on the authorization card.",
-        permissionDescription:
-          "By default, DeerFlow only completes the base sign-in and does not request any business permissions. Select the domains you need here; connected users can re-authorize to add more (scopes accumulate).",
+        permissionDescription: `By default, ${PRODUCT_NAME} only completes the base sign-in and does not request any business permissions. Select the domains you need here; connected users can re-authorize to add more (scopes accumulate).`,
         authDomains: {
           calendar: {
             label: "Calendar",
@@ -1775,11 +1766,9 @@ export const enUS: Translations = {
         openConnectionLinkDescription:
           "The first connection needs one browser confirmation from Lark. Open the link below and finish the prompt, then return here to continue authorization.",
         openAuthLinkTitle: "Authorize Lark in your browser",
-        openAuthLinkDescription:
-          "Open the link below to authorize. DeerFlow keeps checking automatically and will save the connection after approval.",
+        openAuthLinkDescription: `Open the link below to authorize. ${PRODUCT_NAME} keeps checking automatically and will save the connection after approval.`,
         waitingAuthTitle: "Waiting for Lark authorization",
-        waitingAuthDescription:
-          "Finish authorization in the browser page that just opened. DeerFlow will update this panel automatically; the button below is only a fallback.",
+        waitingAuthDescription: `Finish authorization in the browser page that just opened. ${PRODUCT_NAME} will update this panel automatically; the button below is only a fallback.`,
         openAuthLink: "Open link",
         copyAuthLink: "Copy link",
         completeAuth: "I completed authorization",
@@ -1804,8 +1793,7 @@ export const enUS: Translations = {
         connectedDescription:
           "The current user's authorization was verified with Lark during this connection flow. Reconnect whenever you need to refresh it or add permissions.",
         authNextTitle: "Complete browser authorization next",
-        authNextDescription:
-          "Click “Connect Lark”; DeerFlow checks the current status first and opens browser authorization only when disconnected or expired.",
+        authNextDescription: `Click “Connect Lark”; ${PRODUCT_NAME} checks the current status first and opens browser authorization only when disconnected or expired.`,
       },
     },
     skills: {
@@ -1869,8 +1857,7 @@ export const enUS: Translations = {
         "This custom skill no longer exists. Refresh the skill list.",
       createSkill: "Create skill",
       emptyTitle: "No agent skill yet",
-      emptyDescription:
-        "Put your agent skill folders under the `/skills/custom` folder under the root folder of DeerFlow.",
+      emptyDescription: `Put your agent skill folders under the \`/skills/custom\` folder under the root folder of ${PRODUCT_NAME}.`,
       emptyButton: "Create Your First Skill",
       adminRequired: "Admin privileges are required to manage agent skills.",
       installAdminRequired:
@@ -1883,13 +1870,12 @@ export const enUS: Translations = {
     },
     notification: {
       title: "Notification",
-      description:
-        "DeerFlow only sends a completion notification when the window is not active. This is especially useful for long-running tasks so you can switch to other work and get notified when done.",
+      description: `${PRODUCT_NAME} only sends a completion notification when the window is not active. This is especially useful for long-running tasks so you can switch to other work and get notified when done.`,
       requestPermission: "Request notification permission",
       deniedHint:
         "Notification permission was denied. You can enable it in your browser's site settings to receive completion alerts.",
       testButton: "Send test notification",
-      testTitle: "DeerFlow",
+      testTitle: `${PRODUCT_NAME}`,
       testBody: "This is a test notification.",
       notSupported: "Your browser does not support notifications.",
       disableNotification: "Disable notification",
@@ -1902,8 +1888,7 @@ export const enUS: Translations = {
       changePasswordTitle: "Change Password",
       changePasswordDescription: "Update your account password.",
       ssoPasswordDescription: "Password is managed by your SSO provider.",
-      ssoPasswordMessage:
-        "This account signs in with {provider}, so DeerFlow cannot manage or change its password here. Use your SSO provider's account settings instead.",
+      ssoPasswordMessage: `This account signs in with {provider}, so ${PRODUCT_NAME} cannot manage or change its password here. Use your SSO provider's account settings instead.`,
       currentPassword: "Current password",
       newPassword: "New password",
       confirmNewPassword: "Confirm new password",
@@ -1928,15 +1913,13 @@ export const enUS: Translations = {
     password: "Password",
     passwordPlaceholder: "•••••••",
     rememberMe: "Keep me signed in",
-    rememberMeDescription:
-      "Keep this browser session when possible. DeerFlow stores only your email, never your password.",
+    rememberMeDescription: `Keep this browser session when possible. ${PRODUCT_NAME} stores only your email, never your password.`,
     pleaseWait: "Please wait...",
     signIn: "Sign In",
     createAccount: "Create Account",
     createAdminAccount: "Create admin account",
     adminSetupRequiredTitle: "Administrator setup is required",
-    adminSetupRequiredDescription:
-      "DeerFlow needs an administrator account before new regular accounts can be created.",
+    adminSetupRequiredDescription: `${PRODUCT_NAME} needs an administrator account before new regular accounts can be created.`,
     orContinueWith: "Or continue with",
     ssoHint:
       "If your account uses single sign-on, sign in with the option below instead.",

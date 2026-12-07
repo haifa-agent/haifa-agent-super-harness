@@ -25,7 +25,7 @@ export default async function BlogLayout({ children }) {
       }
       pageMap={pageMap}
       sidebar={{ defaultOpen: true }}
-      docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/main/frontend"
+      docsRepositoryBase="https://github.com/bytedance/deer-flow/tree/e545c28ac301e6f9feae247c513d8ea8f83df294/frontend"
       footer={<Footer />}
     >
       {children}

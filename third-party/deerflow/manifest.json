@@ -176,11 +176,55 @@
           "frontend/src/core/auth/AuthProvider.tsx",
           "frontend/src/core/memory/hooks.ts"
         ]
+      },
+      {
+        "id": "0012-haifa-product-branding",
+        "file": "third-party/deerflow/patches/0012-haifa-product-branding.patch",
+        "sha256": "5b65181c698eb396a83dea9f412be73503d7e46fc163f75ebe39ac98523cd79e",
+        "reason": "Apply the approved Haifa Agent Super Harness product branding and project links while preserving frozen upstream provenance, protocol names, persisted keys, and reference docs/demos.",
+        "affectedFiles": [
+          "frontend/src/app/(auth)/login/page.tsx",
+          "frontend/src/app/(auth)/setup/page.tsx",
+          "frontend/src/app/[lang]/docs/layout.tsx",
+          "frontend/src/app/blog/layout.tsx",
+          "frontend/src/app/github-stars/route.ts",
+          "frontend/src/app/layout.tsx",
+          "frontend/src/components/landing/footer.tsx",
+          "frontend/src/components/landing/header.tsx",
+          "frontend/src/components/landing/hero.tsx",
+          "frontend/src/components/landing/mobile-nav.tsx",
+          "frontend/src/components/landing/progressive-skills-animation.tsx",
+          "frontend/src/components/landing/sections/case-study-section.tsx",
+          "frontend/src/components/landing/sections/community-section.tsx",
+          "frontend/src/components/landing/sections/sandbox-section.tsx",
+          "frontend/src/components/landing/sections/skills-section.tsx",
+          "frontend/src/components/landing/sections/whats-new-section.tsx",
+          "frontend/src/components/workspace/recent-chat-list.tsx",
+          "frontend/src/components/workspace/settings/about-content.ts",
+          "frontend/src/components/workspace/settings/about-settings-page.tsx",
+          "frontend/src/components/workspace/settings/about.md",
+          "frontend/src/components/workspace/settings/memory-settings-page.tsx",
+          "frontend/src/components/workspace/workspace-container.tsx",
+          "frontend/src/components/workspace/workspace-header.tsx",
+          "frontend/src/components/workspace/workspace-nav-menu.tsx",
+          "frontend/src/core/agents/api.ts",
+          "frontend/src/core/artifacts/viewer.ts",
+          "frontend/src/core/branding.ts",
+          "frontend/src/core/i18n/locales/en-US.ts",
+          "frontend/src/core/i18n/locales/zh-CN.ts",
+          "frontend/tests/e2e/agent-chat.spec.ts",
+          "frontend/tests/e2e/background-tasks.spec.ts",
+          "frontend/tests/e2e/landing.spec.ts",
+          "frontend/tests/unit/app/github-stars.test.ts",
+          "frontend/tests/unit/components/auth/remember-session-option.test.ts",
+          "frontend/tests/unit/core/artifacts/viewer.test.ts",
+          "frontend/tests/unit/core/i18n/translations.test.ts"
+        ]
       }
     ],
-    "fileCount": 990,
-    "totalBytes": 21274988,
-    "contentInventorySha256": "488d4a05125b49b7ba267859b9153ff6ca90928eecd0e71dacf6c108dda546dc"
+    "fileCount": 991,
+    "totalBytes": 21268674,
+    "contentInventorySha256": "cd0dcfc41ba482f505a47b3af90f615a23104a0f5ea035975e1bbadd10d35964"
   },
   "build": {
     "node": ">=22",
